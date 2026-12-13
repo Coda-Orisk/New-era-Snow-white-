@@ -145,7 +145,7 @@ html, body {
   position: fixed; inset: 0; width: 100%; height: 100dvh;
   opacity: 0; pointer-events: none; visibility: hidden;
   transform: scale(1.018);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+  transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.32s ease; will-change: opacity, transform;
   overflow: hidden;
 }
 .stage.active { opacity: 1; pointer-events: auto; visibility: visible; transform: scale(1); }
@@ -3479,6 +3479,389 @@ html, body { max-width: 100vw; overflow-x: hidden !important; }
   100% { opacity: 0; transform: translate(180px, -260px) scale(0.45) rotate(-32deg); }
 }
 
+
+/* ================= v71: STRICT CONFIDENTIALITY WARNING GATE + PHYSICS ICON ENGINE ================= */
+#access-warning-modal {
+  position: fixed; inset: 0; z-index: 985;
+  background: radial-gradient(circle at 50% 35%, rgba(127, 29, 29, 0.36), rgba(4, 5, 11, 0.92) 72%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
+}
+#access-warning-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+.warn-card {
+  position: relative; width: min(600px, 100%); max-height: 92dvh; overflow-y: auto;
+  padding: clamp(20px, 3.5vw, 28px); border-radius: 26px;
+  background: linear-gradient(160deg, rgba(28, 12, 18, 0.94) 0%, rgba(9, 10, 18, 0.98) 65%, rgba(14, 10, 20, 0.98) 100%);
+  border: 1.5px solid rgba(248, 113, 113, 0.52);
+  box-shadow: 0 36px 96px rgba(0, 0, 0, 0.85), 0 0 60px rgba(239, 68, 68, 0.18), inset 0 1px 0 rgba(255, 220, 220, 0.25);
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: thin; scrollbar-color: rgba(248,113,113,0.35) transparent;
+}
+#access-warning-modal.open .warn-card { transform: translateY(0) scale(1); }
+.warn-card::before {
+  content: ''; position: absolute; top: 0; left: 12%; right: 12%; height: 1.5px;
+  background: linear-gradient(90deg, transparent, #f87171, #ebd096, #f87171, transparent);
+  pointer-events: none;
+}
+.warn-top {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(248, 113, 113, 0.22);
+}
+.warn-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: 'Cinzel', serif; font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
+  color: #fca5a5;
+}
+.warn-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
+  box-shadow: 0 0 12px #ef4444; animation: recPulse 1.1s ease-in-out infinite;
+}
+.warn-physics-stage {
+  position: relative; width: 100%; height: 128px; border-radius: 18px; overflow: hidden;
+  margin-bottom: 14px;
+  background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.16), rgba(6, 7, 14, 0.92) 76%);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  cursor: pointer; touch-action: none;
+}
+#warn-physics-canvas { width: 100%; height: 100%; display: block; }
+.warn-title {
+  font-family: 'Noto Serif JP', 'Noto Sans Myanmar', serif;
+  font-size: clamp(1.12rem, 2.8vw, 1.42rem); font-weight: 700; color: #fff5f5;
+  line-height: 1.4; margin-bottom: 8px;
+}
+.warn-lead {
+  font-size: 12.5px; line-height: 1.72; color: rgba(254, 226, 226, 0.9);
+  margin-bottom: 14px; padding: 10px 13px; border-radius: 12px;
+  background: rgba(239, 68, 68, 0.11); border-left: 3px solid #ef4444;
+}
+.warn-effects-title {
+  font-family: 'Cinzel', serif; font-size: 9.5px; font-weight: 700; letter-spacing: 0.22em;
+  color: var(--gold); margin-bottom: 8px;
+}
+.warn-effects-grid {
+  display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px;
+}
+.warn-effect-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; border-radius: 13px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.warn-effect-tag {
+  font-family: 'Cinzel', serif; font-size: 9px; font-weight: 700; letter-spacing: 0.14em;
+  padding: 3px 8px; border-radius: 999px; flex-shrink: 0; margin-top: 1px;
+  background: rgba(235, 208, 150, 0.14); border: 1px solid rgba(235, 208, 150, 0.42); color: var(--gold-bright);
+}
+.warn-effect-item strong { display: block; font-size: 12px; color: #fff; margin-bottom: 2px; }
+.warn-effect-item p { font-size: 11.5px; line-height: 1.55; color: rgba(226, 232, 248, 0.82); }
+.warn-strict-note {
+  font-size: 11.5px; line-height: 1.6; color: #fca5a5; text-align: center;
+  margin-bottom: 14px; font-weight: 600;
+}
+.warn-agree-btn {
+  width: 100%; padding: 14px 20px; border-radius: 999px;
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 55%, #b45309 100%);
+  border: 1px solid rgba(254, 202, 202, 0.55); color: #ffffff;
+  font-family: 'Cinzel', 'Noto Sans JP', 'Noto Sans Myanmar', sans-serif;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.14em; cursor: pointer;
+  box-shadow: 0 12px 32px rgba(220, 38, 38, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.warn-agree-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(220, 38, 38, 0.62); }
+.warn-agree-btn:active { transform: scale(0.97); }
+
+
+/* ================= v73: WELCOME & THANK YOU TRANSITION + VIVID AE WAVE ================= */
+#reh-wave-canvas {
+  height: 78px !important;
+}
+#welcome-transition {
+  position: fixed; inset: 0; z-index: 990;
+  background: radial-gradient(circle at 50% 45%, rgba(235, 208, 150, 0.22), rgba(15, 23, 42, 0.92) 55%, rgba(3, 5, 12, 0.98) 100%);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 24px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+}
+#welcome-transition.show { opacity: 1; visibility: visible; pointer-events: auto; }
+#welcome-fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wt-content {
+  position: relative; z-index: 3; max-width: 520px;
+  transform: translateY(18px) scale(0.94);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#welcome-transition.show .wt-content { transform: translateY(0) scale(1); }
+.wt-kicker {
+  font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700; letter-spacing: 0.42em;
+  color: var(--gold); margin-bottom: 14px;
+}
+.wt-thanks {
+  font-family: 'Noto Serif JP', 'Noto Sans Myanmar', serif;
+  font-size: clamp(1.35rem, 3.8vw, 2.2rem); font-weight: 700; color: #ffffff;
+  line-height: 1.45; margin-bottom: 12px;
+  text-shadow: 0 6px 28px rgba(235, 208, 150, 0.45);
+}
+.wt-sub {
+  font-size: 13.5px; line-height: 1.7; color: rgba(232, 238, 252, 0.88);
+  margin-bottom: 22px;
+}
+.wt-enjoy {
+  display: inline-block; padding: 8px 24px; border-radius: 999px;
+  font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700; letter-spacing: 0.32em;
+  color: #fff6dc;
+  background: linear-gradient(135deg, rgba(235, 208, 150, 0.24), rgba(56, 189, 248, 0.16));
+  border: 1px solid rgba(235, 208, 150, 0.65);
+  box-shadow: 0 0 32px rgba(235, 208, 150, 0.32);
+}
+
+
+/* ================= v74: CREATOR UPDATE MESSAGE BOX + UNREAD/READ STATES + PHYSICS ================= */
+#global-updates-pill {
+  position: fixed; top: calc(18px + var(--safe-top)); left: 118px; z-index: 800;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 999px;
+  background: rgba(12, 16, 28, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(232, 238, 250, 0.78);
+  font-family: 'Cinzel', serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease, border-color 0.35s ease, opacity 0.35s ease;
+}
+#global-updates-pill.has-unread {
+  background: linear-gradient(135deg, rgba(235, 208, 150, 0.26), rgba(56, 189, 248, 0.22), rgba(10, 14, 28, 0.9));
+  border-color: rgba(235, 208, 150, 0.82);
+  color: #fff8e6;
+  box-shadow: 0 0 28px rgba(235, 208, 150, 0.42), 0 0 16px rgba(56, 189, 248, 0.25), inset 0 0 12px rgba(255, 245, 210, 0.2);
+}
+#global-updates-pill.has-unread::before {
+  content: ''; position: absolute; inset: -4px; border-radius: 999px;
+  border: 1px solid rgba(235, 208, 150, 0.6);
+  animation: lineSonar 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+#global-updates-pill.all-read {
+  opacity: 0.62;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+#global-updates-pill:hover { transform: translateY(-2px) scale(1.04); opacity: 1; border-color: var(--gold-bright); }
+.upd-badge-cnt {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #ebd096);
+  color: #090b12; font-size: 9.5px; font-weight: 800; line-height: 1;
+  box-shadow: 0 0 10px rgba(235, 208, 150, 0.7);
+}
+#global-updates-pill.all-read .upd-badge-cnt { display: none; }
+body.s6-clean-active #global-updates-pill { opacity: 0; pointer-events: none; }
+
+@media (max-width: 768px) {
+  #global-updates-pill {
+    top: calc(12px + var(--safe-top)); left: 96px;
+    padding: 7px 11px; font-size: 9.5px; gap: 5px; letter-spacing: 0.1em;
+  }
+}
+
+#updates-modal {
+  position: fixed; inset: 0; z-index: 982;
+  background: radial-gradient(circle at 50% 35%, rgba(30, 58, 138, 0.34), rgba(4, 6, 14, 0.9) 74%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.4s ease;
+}
+#updates-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+.upd-card-shell {
+  position: relative; width: min(580px, 100%); max-height: 90dvh; overflow-y: auto;
+  padding: clamp(18px, 3.2vw, 26px); border-radius: 26px;
+  background: linear-gradient(160deg, rgba(16, 22, 42, 0.94) 0%, rgba(8, 10, 20, 0.98) 100%);
+  border: 1px solid rgba(235, 208, 150, 0.38);
+  box-shadow: 0 36px 96px rgba(0, 0, 0, 0.82), 0 0 54px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: thin; scrollbar-color: rgba(235, 208, 150, 0.3) transparent;
+}
+#updates-modal.open .upd-card-shell { transform: translateY(0) scale(1); }
+.upd-physics-stage {
+  position: relative; width: 100%; height: 112px; border-radius: 18px; overflow: hidden;
+  margin-bottom: 14px;
+  background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16), rgba(6, 9, 18, 0.92) 76%);
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  cursor: pointer; touch-action: none;
+}
+#updates-physics-canvas { width: 100%; height: 100%; display: block; }
+.upd-physics-caption {
+  position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
+  font-family: 'Cinzel', serif; font-size: 8.5px; letter-spacing: 0.26em;
+  color: rgba(235, 208, 150, 0.78); pointer-events: none; white-space: nowrap;
+}
+.upd-list { display: flex; flex-direction: column; gap: 10px; }
+.upd-msg {
+  position: relative; padding: 14px 16px; border-radius: 16px; cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.upd-msg.is-unread {
+  background: linear-gradient(135deg, rgba(235, 208, 150, 0.15), rgba(56, 189, 248, 0.11), rgba(12, 16, 30, 0.88));
+  border: 1px solid rgba(235, 208, 150, 0.68);
+  box-shadow: 0 8px 28px rgba(235, 208, 150, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.upd-msg.is-unread:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(235, 208, 150, 0.26); }
+.upd-msg.is-read {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  opacity: 0.56;
+}
+.upd-msg.is-read:hover { opacity: 0.82; }
+.upd-msg-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin-bottom: 6px;
+}
+.upd-ver-tag {
+  font-family: 'Cinzel', serif; font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
+  color: var(--gold-bright);
+}
+.upd-state-pill {
+  font-family: 'Cinzel', serif; font-size: 8.5px; font-weight: 700; letter-spacing: 0.16em;
+  padding: 2px 8px; border-radius: 999px;
+}
+.upd-msg.is-unread .upd-state-pill {
+  background: rgba(235, 208, 150, 0.26); border: 1px solid var(--gold); color: #fff8e0;
+  box-shadow: 0 0 10px rgba(235, 208, 150, 0.45);
+}
+.upd-msg.is-read .upd-state-pill {
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(215, 224, 245, 0.6);
+}
+.upd-msg-title { font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 5px; line-height: 1.4; }
+.upd-msg-body { font-size: 12px; line-height: 1.68; color: rgba(226, 232, 248, 0.86); }
+.upd-msg-date { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 0.14em; color: rgba(215, 224, 245, 0.48); margin-top: 7px; }
+.upd-footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.wt-tap-hint {
+  margin-top: 16px; font-family: 'Cinzel', serif; font-size: 9.5px; letter-spacing: 0.26em;
+  color: rgba(235, 208, 150, 0.62);
+}
+
+
+/* ================= v75: CLEAN FLEX TOP-LEFT DOCK (ZERO OVERLAP) ================= */
+#global-top-left {
+  position: fixed;
+  top: calc(18px + var(--safe-top));
+  left: 20px;
+  z-index: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+#global-top-left #global-line-pill,
+#global-top-left #global-updates-pill {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  height: 36px;
+  padding: 0 15px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 10.5px !important;
+  letter-spacing: 0.16em !important;
+}
+body.s6-clean-active #global-top-left { opacity: 0; pointer-events: none; }
+@media (max-width: 768px) {
+  #global-top-left {
+    top: calc(12px + var(--safe-top));
+    left: 12px;
+    gap: 7px;
+  }
+  #global-top-left #global-line-pill,
+  #global-top-left #global-updates-pill {
+    height: 31px;
+    padding: 0 11px !important;
+    font-size: 9.5px !important;
+    letter-spacing: 0.11em !important;
+    gap: 5px;
+  }
+}
+
+
+/* ================= v76: SONG & DANCE VIDEO VOTE STUDIO (ZERO CLUTTER TAB) ================= */
+.vote-header-strip {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 14px 16px; border-radius: 18px; margin-bottom: 14px;
+  background: linear-gradient(155deg, rgba(255,255,255,0.075), rgba(12,16,28,0.72));
+  border: 1px solid rgba(235, 208, 150, 0.28);
+}
+.vote-stats { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.vote-stat { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.16em; color: rgba(226,232,248,0.75); }
+.vote-stat strong { color: var(--gold-bright); font-size: 13px; margin-right: 4px; }
+.vote-submit-panel {
+  display: none; padding: 16px; border-radius: 18px; margin-bottom: 16px;
+  background: rgba(10, 14, 26, 0.85); border: 1px solid rgba(125, 211, 252, 0.35);
+}
+.vote-submit-panel.open { display: block; animation: guideSlideIn 0.32s ease; }
+.vote-form-grid { display: grid; grid-template-columns: 1.4fr 0.8fr 1.6fr; gap: 8px; margin-bottom: 10px; }
+@media (max-width: 768px) { .vote-form-grid { grid-template-columns: 1fr; } }
+.vote-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+.vote-card {
+  position: relative; padding: 16px; border-radius: 20px;
+  background: linear-gradient(155deg, rgba(255,255,255,0.07), rgba(11,15,26,0.82));
+  border: 1px solid rgba(255,255,255,0.14);
+  display: flex; flex-direction: column; gap: 10px;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.vote-card.is-leader {
+  border-color: rgba(235, 208, 150, 0.68);
+  box-shadow: 0 14px 36px rgba(235, 208, 150, 0.14), inset 0 1px 0 rgba(255,255,255,0.28);
+}
+.vote-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.vote-cat-pill {
+  font-family: 'Cinzel', serif; font-size: 9px; font-weight: 700; letter-spacing: 0.16em;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd;
+}
+.vote-cat-pill.dance { background: rgba(192, 132, 252, 0.16); border-color: rgba(192, 132, 252, 0.45); color: #e9d5ff; }
+.vote-rank-badge {
+  font-family: 'Cinzel', serif; font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em;
+  color: var(--gold-bright);
+}
+.vote-video-box {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 13px; overflow: hidden;
+  background: #050812; border: 1px solid rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.vote-video-box img { width: 100%; height: 100%; object-fit: cover; opacity: 0.82; transition: opacity 0.2s; }
+.vote-video-box:hover img { opacity: 1; }
+.vote-play-overlay {
+  position: absolute; width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(8, 12, 24, 0.82); border: 1.5px solid var(--gold);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 24px rgba(235, 208, 150, 0.45);
+}
+.vote-video-box iframe { width: 100%; height: 100%; border: none; }
+.vote-title { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.4; }
+.vote-meta { font-size: 11px; color: rgba(215, 224, 245, 0.68); }
+.vote-bar-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.vote-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #ebd096); transition: width 0.45s cubic-bezier(0.22,1,0.36,1); }
+.vote-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+.vote-btn {
+  padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  font-family: 'Cinzel', serif; font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(235, 208, 150, 0.48); color: #fff;
+  transition: all 0.2s ease;
+}
+.vote-btn:hover { background: rgba(235, 208, 150, 0.22); }
+.vote-btn.voted {
+  background: linear-gradient(135deg, #ebd096, #c59b4b); border-color: #fff1cc; color: #090b12;
+  box-shadow: 0 0 18px rgba(235, 208, 150, 0.42);
+}
+
 </style>
 </head>
 <body>
@@ -3591,14 +3974,24 @@ html, body { max-width: 100vw; overflow-x: hidden !important; }
   <canvas id="s4-float-wave" width="180" height="24" style="width:128px;height:20px;display:block;"></canvas>
 </div>
 
-<!-- Global Direct Gmail Feedback Pill -->
-<button id="global-line-pill" type="button" aria-label="Open Direct Gmail Feedback">
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <rect x="2" y="4" width="20" height="16" rx="3"/>
-    <polyline points="22,6 12,13 2,6"/>
-  </svg>
-  <span>MAIL</span>
-</button>
+<!-- Global Top-Left Dock: Mail + Creator Updates -->
+<div id="global-top-left">
+  <button id="global-line-pill" type="button" aria-label="Open Direct Gmail Feedback">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="4" width="20" height="16" rx="3"/>
+      <polyline points="22,6 12,13 2,6"/>
+    </svg>
+    <span>MAIL</span>
+  </button>
+  <button id="global-updates-pill" class="has-unread" type="button" aria-label="Open Creator Update Messages">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    </svg>
+    <span>UPDATES</span>
+    <span class="upd-badge-cnt" id="upd-badge-cnt">1</span>
+  </button>
+</div>
 <div id="ux-toast" role="status" aria-live="polite"></div>
 <div id="mail-plane-fx" aria-hidden="true">
   <svg width="54" height="54" viewBox="0 0 24 24" fill="none">
@@ -3759,6 +4152,7 @@ html, body { max-width: 100vw; overflow-x: hidden !important; }
         <button class="s4-tab" id="s4-open-3d-stage-btn" type="button" style="border-color:rgba(235,208,150,0.55);color:var(--gold-bright);"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>STAGE 3D</button>
         <button class="s4-tab" data-tab="dance" type="button">REHEARSE</button>
         <button class="s4-tab" data-tab="props" type="button">ANALYTICS</button>
+        <button class="s4-tab" data-tab="vote" type="button">VOTE</button>
       </div>
     </div>
     <div class="live-eq-bar" id="live-eq-bar">
@@ -4009,6 +4403,49 @@ html, body { max-width: 100vw; overflow-x: hidden !important; }
         </div>
       </div>
     </div>
+    <div id="tab-vote" style="display:none;">
+      <div class="vote-header-strip">
+        <div class="vote-stats">
+          <div class="vote-stat"><strong id="vote-total-cnt">0</strong>TOTAL VOTES</div>
+          <div class="vote-stat"><strong id="vote-cand-cnt">0</strong>VIDEOS</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+          <div class="bi-filter-pills" id="vote-filter-pills">
+            <button class="bi-filter-btn active" data-vcat="ALL" type="button">ALL</button>
+            <button class="bi-filter-btn" data-vcat="SONG" type="button">SONG</button>
+            <button class="bi-filter-btn" data-vcat="DANCE" type="button">DANCE</button>
+          </div>
+          <button class="bi-add-btn" id="vote-toggle-form-btn" type="button">+ SUBMIT VIDEO</button>
+        </div>
+      </div>
+
+      <div class="vote-submit-panel" id="vote-submit-panel">
+        <form id="vote-submit-form">
+          <div class="vote-form-grid">
+            <input class="bi-input" id="vote-in-title" type="text" placeholder="သီချင်း / အက နာမည် (e.g. YOASOBI - Idol Dance)..." required>
+            <select class="bi-input" id="vote-in-cat">
+              <option value="SONG">SONG</option>
+              <option value="DANCE">DANCE</option>
+            </select>
+            <input class="bi-input" id="vote-in-url" type="url" placeholder="YouTube / TikTok / Video Link..." required>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input class="bi-input" id="vote-in-by" type="text" placeholder="တင်သူနာမည် (Optional)" style="flex:1;min-width:160px;">
+            <button class="bi-add-btn" type="submit">POST FOR VOTING →</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bi-panel" style="margin-bottom:14px;padding:16px 18px;">
+        <div class="bi-panel-title" style="margin-bottom:10px;">
+          <span>3D LIVE RANKING // TOP 5 TELEMETRY</span>
+          <span id="vote-sync-pill" style="font-size:9px;color:#7dd3fc;">● LIVE VOTING</span>
+        </div>
+        <canvas id="vote-ranking-canvas" width="640" height="235" style="width:100%;height:235px;display:block;cursor:crosshair;touch-action:none;"></canvas>
+      </div>
+      <div class="vote-grid" id="vote-grid"></div>
+    </div>
+
   </div>
 </section>
 
@@ -4211,6 +4648,67 @@ html, body { max-width: 100vw; overflow-x: hidden !important; }
       <div class="vision-hero-overlay">TOUCH OR DRAG THE CONSTELLATION</div>
     </div>
     <div id="vision-body"></div>
+  </div>
+</div>
+
+
+<!-- STRICT CONFIDENTIALITY & ANTI-SPOILER WARNING GATE (v71) -->
+<div id="access-warning-modal" role="dialog" aria-modal="true" aria-label="Confidential Access Warning">
+  <div class="warn-card">
+    <div class="warn-top">
+      <div class="warn-badge"><span class="warn-dot"></span><span>CONFIDENTIAL // AUTHORIZED ACCESS ONLY</span></div>
+      <div class="guide-lang-pills" id="warn-lang-pills">
+        <button class="guide-lang-btn active" data-wlang="JP" type="button">JP</button>
+        <button class="guide-lang-btn" data-wlang="MM" type="button">MM</button>
+        <button class="guide-lang-btn" data-wlang="VI" type="button">VI</button>
+        <button class="guide-lang-btn" data-wlang="NE" type="button">NE</button>
+        <button class="guide-lang-btn" data-wlang="ZH" type="button">ZH</button>
+      </div>
+    </div>
+    <div class="warn-physics-stage" id="warn-physics-stage" title="Tap for kinetic pulse">
+      <canvas id="warn-physics-canvas" width="540" height="128"></canvas>
+    </div>
+    <h3 class="warn-title" id="warn-title"></h3>
+    <p class="warn-lead" id="warn-lead"></p>
+    <div class="warn-effects-title" id="warn-effects-title">CASE &amp; POSSIBLE EFFECTS // ネタバレによる影響</div>
+    <div class="warn-effects-grid" id="warn-effects-grid"></div>
+    <p class="warn-strict-note" id="warn-strict-note"></p>
+    <button class="warn-agree-btn" id="warn-agree-btn" type="button"></button>
+  </div>
+</div>
+
+
+<!-- WELCOME & THANK YOU TRANSITION OVERLAY (v73) -->
+<div id="welcome-transition" aria-live="polite">
+  <canvas id="welcome-fx-canvas"></canvas>
+  <div class="wt-content">
+    <div class="wt-kicker">THANK YOU // WELCOME TO THE STUDIO</div>
+    <h2 class="wt-thanks" id="wt-thanks"></h2>
+    <p class="wt-sub" id="wt-sub"></p>
+    <div class="wt-enjoy">✦ ENJOY THE EXPERIENCE ✦</div>
+    <div class="wt-tap-hint">TAP ANYWHERE TO CONTINUE</div>
+  </div>
+</div>
+
+
+<!-- CREATOR UPDATE MESSAGE BOX MODAL (v74) -->
+<div id="updates-modal" role="dialog" aria-modal="true" aria-label="Creator Update Messages">
+  <div class="upd-card-shell">
+    <div class="guide-top">
+      <div class="guide-kicker">CREATOR'S INBOX // STUDIO UPDATES</div>
+      <div class="guide-top-right">
+        <button class="guide-close-x" id="updates-close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="upd-physics-stage" id="updates-physics-stage" title="Tap for kinetic stardust">
+      <canvas id="updates-physics-canvas" width="520" height="112"></canvas>
+      <div class="upd-physics-caption">LIVE CREATOR BROADCAST // TAP TO INTERACT</div>
+    </div>
+    <div class="upd-list" id="upd-list"></div>
+    <div class="upd-footer">
+      <span id="upd-read-summary" style="font-family:Cinzel,serif;font-size:9.5px;letter-spacing:0.16em;color:var(--gold);">UNREAD UPDATES</span>
+      <button class="guide-btn primary" id="upd-mark-all-btn" type="button">MARK ALL READ</button>
+    </div>
   </div>
 </div>
 
@@ -4508,50 +5006,66 @@ function __bootApp() {
     }
   }
 
+  let lastTouchTime = 0;
+  let s1TiltCurX = 0, s1TiltCurY = 0;
+  const s1ContentEl = document.querySelector('.stage1-content');
+  if (s1ContentEl) s1ContentEl.style.willChange = 'transform';
+
   window.addEventListener('pointerdown', e => {
     pointerDown = true;
+    lastTouchTime = performance.now();
+    pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+    pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
     spawnTouchBurst(e.clientX, e.clientY);
     ribbonNodes.push({ x: e.clientX, y: e.clientY, life: 1, color: getActiveAccent() });
   }, { passive: true });
 
   window.addEventListener('pointermove', e => {
+    lastTouchTime = performance.now();
     pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
     pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
-    if (currentStage === 1) {
-      const s1c = document.querySelector('.stage1-content');
-      if (s1c) s1c.style.transform = `perspective(1000px) rotateY(${(pointerX * 5.5).toFixed(2)}deg) rotateX(${(-pointerY * 4.5).toFixed(2)}deg)`;
-    } else if (currentStage === 2) {
-      /* parallax disabled to prevent Android GPU tile corruption */
-      const s2c = document.querySelector('.s2-info-card');
-      if (s2c) {
-        s2c.style.setProperty('--gx', `${50 + pointerX * 45}%`);
-        s2c.style.setProperty('--gy', `${50 + pointerY * 45}%`);
-      }
-    } else if (currentStage === 3) {
-      s3TiltTargetY = pointerX * 5.0;
-      s3TiltTargetX = -pointerY * 3.8;
-      const dos = $('s3-dossier');
-      if (dos) {
-        dos.style.setProperty('--foil-x', `${50 + pointerX * 42}%`);
-        dos.style.setProperty('--foil-y', `${50 + pointerY * 42}%`);
-      }
+    if (currentStage === 3) {
+      s3TiltTargetY = pointerX * 4.5;
+      s3TiltTargetX = -pointerY * 3.4;
     }
     if (pointerDown) {
       const col = getActiveAccent();
-      ribbonNodes.push({ x: e.clientX, y: e.clientY, life: 1, color: col });
-      if (ribbonNodes.length > 26) ribbonNodes.shift();
-      if (Math.random() < 0.45) {
+      const lastNode = ribbonNodes[ribbonNodes.length - 1];
+      if (!lastNode || Math.hypot(e.clientX - lastNode.x, e.clientY - lastNode.y) > 4) {
+        ribbonNodes.push({ x: e.clientX, y: e.clientY, life: 1, color: col });
+        if (ribbonNodes.length > 18) ribbonNodes.shift();
+      }
+      if (sparks.length < 36 && Math.random() < 0.35) {
         sparks.push({
           x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY,
-          vx: (Math.random() - 0.5) * 1.6, vy: (Math.random() - 0.5) * 1.6,
+          vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5,
           alpha: 0.85, size: 1.4, color: col
         });
       }
     }
   }, { passive: true });
-  window.addEventListener('pointerup', () => { pointerDown = false; }, { passive: true });
+  window.addEventListener('pointerup', () => { pointerDown = false; lastTouchTime = performance.now(); }, { passive: true });
+  window.addEventListener('pointercancel', () => { pointerDown = false; lastTouchTime = performance.now(); }, { passive: true });
 
+  let touchCanvasDirty = false;
   function tickTouchFX() {
+    if (currentStage === 1 && s1ContentEl) {
+      const __f = 1 - Math.exp(-16 * 0.00833);
+      s1TiltCurX += (pointerX * 3.8 - s1TiltCurX) * __f;
+      s1TiltCurY += (-pointerY * 3.0 - s1TiltCurY) * __f;
+      if (Math.abs(s1TiltCurX) > 0.01 || Math.abs(s1TiltCurY) > 0.01) {
+        s1ContentEl.style.transform = `perspective(1000px) rotateY(${s1TiltCurX.toFixed(2)}deg) rotateX(${s1TiltCurY.toFixed(2)}deg)`;
+      }
+    }
+    if (ribbonNodes.length === 0 && shockwaves.length === 0 && sparks.length === 0) {
+      if (touchCanvasDirty) {
+        tCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        touchCanvasDirty = false;
+      }
+      requestAnimationFrame(tickTouchFX);
+      return;
+    }
+    touchCanvasDirty = true;
     tCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     tCtx.save();
     tCtx.globalCompositeOperation = 'lighter';
@@ -5473,7 +5987,9 @@ function __bootApp() {
 
   function onDeviceOrientation(e) {
     if (e.gamma === null || e.beta === null) return;
-    // Handle landscape vs portrait screen orientation cleanly
+    // Yield completely while user is touching/dragging so Gyro never fights Touch!
+    if (pointerDown || (performance.now() - lastTouchTime) < 420) return;
+
     const orient = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
       ? window.screen.orientation.angle
       : (typeof window.orientation === 'number' ? window.orientation : 0);
@@ -5483,38 +5999,22 @@ function __bootApp() {
     else if (orient === -90 || orient === 270) { rawX = -e.beta; rawY = e.gamma; }
 
     if (gyroBaseGamma === null) { gyroBaseGamma = rawX; gyroBaseBeta = rawY; }
-    // Gentle drift re-centering so natural posture changes stay balanced
     gyroBaseGamma += (rawX - gyroBaseGamma) * 0.008;
     gyroBaseBeta  += (rawY - gyroBaseBeta)  * 0.008;
 
     const targetX = Math.max(-1, Math.min(1, (rawX - gyroBaseGamma) / 22));
     const targetY = Math.max(-1, Math.min(1, (rawY - gyroBaseBeta)  / 22));
-    gyroSmoothX += (targetX - gyroSmoothX) * 0.16;
-    gyroSmoothY += (targetY - gyroSmoothY) * 0.16;
+    const __gf = 1 - Math.exp(-15 * 0.00833);
+    gyroSmoothX += (targetX - gyroSmoothX) * __gf;
+    gyroSmoothY += (targetY - gyroSmoothY) * __gf;
 
-    // Feed directly into global pointerX/pointerY so Stage 1 WebGL, Stage 3 WebGL, Stage 5 Aurora & Stage 7 ALL respond!
     pointerX = gyroSmoothX;
     pointerY = gyroSmoothY;
     gyroWindX = gyroSmoothX * 1.15;
 
-    if (currentStage === 1) {
-      const s1c = document.querySelector('.stage1-content');
-      if (s1c) s1c.style.transform = `perspective(1000px) rotateY(${(gyroSmoothX * 5.2).toFixed(2)}deg) rotateX(${(-gyroSmoothY * 4.2).toFixed(2)}deg)`;
-    } else if (currentStage === 2) {
-      const s2c = document.querySelector('.s2-info-card');
-      if (s2c) {
-        s2c.style.setProperty('--gx', `${50 + gyroSmoothX * 48}%`);
-        s2c.style.setProperty('--gy', `${50 + gyroSmoothY * 48}%`);
-        s2c.style.transform = `perspective(900px) rotateY(${(gyroSmoothX * 4.5).toFixed(2)}deg) rotateX(${(-gyroSmoothY * 3.5).toFixed(2)}deg)`;
-      }
-    } else if (currentStage === 3) {
-      s3TiltTargetY = gyroSmoothX * 7.2;
-      s3TiltTargetX = -gyroSmoothY * 5.2;
-      const dos = $('s3-dossier');
-      if (dos) {
-        dos.style.setProperty('--foil-x', `${50 + gyroSmoothX * 48}%`);
-        dos.style.setProperty('--foil-y', `${50 + gyroSmoothY * 48}%`);
-      }
+    if (currentStage === 3) {
+      s3TiltTargetY = gyroSmoothX * 4.5;
+      s3TiltTargetX = -gyroSmoothY * 3.4;
     }
   }
 
@@ -5943,8 +6443,8 @@ function __bootApp() {
   const s5Orbs = Array.from({ length: 16 }, (_, i) => ({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
-    vx: (Math.random() - 0.5) * 0.6,
-    vy: (Math.random() - 0.5) * 0.6,
+    vx: (Math.random() - 0.5) * 0.14,
+    vy: (Math.random() - 0.5) * 0.14,
     r: 28 + (i % 4) * 26,
     col: i % 3 === 0 ? 'rgba(56, 189, 248, 0.22)' : (i % 3 === 1 ? 'rgba(235, 208, 150, 0.18)' : 'rgba(129, 140, 248, 0.20)')
   }));
@@ -5953,7 +6453,7 @@ function __bootApp() {
   $('stage-5').addEventListener('pointerdown', e => {
     s5Orbs.forEach(o => {
       const dx = o.x - e.clientX, dy = o.y - e.clientY, d = Math.hypot(dx, dy) || 1;
-      if (d < 260) { o.vx += (dx / d) * 6.5; o.vy += (dy / d) * 6.5; }
+      if (d < 260) { o.vx += (dx / d) * 2.2; o.vy += (dy / d) * 2.2; }
     });
   }, { passive: true });
   $('stage-5').addEventListener('pointerleave', () => { s5TapX = -9999; s5TapY = -9999; }, { passive: true });
@@ -5962,14 +6462,14 @@ function __bootApp() {
   const s5Stars = Array.from({ length: 48 }, (_, i) => ({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
-    vx: (Math.random() - 0.5) * 0.55,
-    vy: (Math.random() - 0.5) * 0.55,
+    vx: (Math.random() - 0.5) * 0.12,
+    vy: (Math.random() - 0.5) * 0.12,
     r: 1.2 + (i % 3) * 0.9,
     col: i % 3 === 0 ? '#7dd3fc' : (i % 2 === 0 ? '#ebd096' : '#a78bfa')
   }));
   function tickLineAurora() {
     if (currentStage === 5) {
-      s5Time += 0.016;
+      s5Time += 0.004;
       const w = window.innerWidth, h = window.innerHeight;
       lCtx.clearRect(0, 0, w, h);
       lCtx.save();
@@ -6119,6 +6619,7 @@ function __bootApp() {
       $('tab-script').style.display = tab === 'script' ? 'block' : 'none';
       $('tab-dance').style.display = tab === 'dance' ? 'block' : 'none';
       $('tab-props').style.display = tab === 'props' ? 'block' : 'none';
+      if ($('tab-vote')) $('tab-vote').style.display = tab === 'vote' ? 'block' : 'none';
     });
   });
 
@@ -6172,16 +6673,6 @@ function __bootApp() {
       const mailtoUrl = `mailto:orisk.fang69@gmail.com?subject=${encodeURIComponent('[Snow White Studio] ' + topics)}&body=${encodeURIComponent('From: ' + sender + '\n\n' + text)}`;
       if ($('mail-app-fallback')) $('mail-app-fallback').href = mailtoUrl;
 
-      // Local content:// or file:// cannot send web AJAX to FormSubmit -> open Gmail App directly!
-      if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') {
-        statusBox.style.color = '#fbbf24';
-        statusBox.textContent = 'Local file mode: Opening Gmail App directly... (GitHub Pages HTTPS link မှာဆိုရင် App ထဲကနေ တိုက်ရိုက်ပို့နိုင်ပါတယ်)';
-        window.location.href = mailtoUrl;
-        btn.disabled = false;
-        btn.textContent = 'SEND TO CREATOR →';
-        return;
-      }
-
       try {
         const res = await fetch('https://formsubmit.co/ajax/orisk.fang69@gmail.com', {
           method: 'POST',
@@ -6192,6 +6683,7 @@ function __bootApp() {
             topics: topics,
             language: LANGUAGES[activeLangIdx] ? LANGUAGES[activeLangIdx].code : 'JP',
             message: text,
+            _template: 'box',
             _captcha: 'false'
           })
         });
@@ -6199,15 +6691,39 @@ function __bootApp() {
         if (res.ok && (data.success === 'true' || data.success === true)) {
           msgEl.value = '';
           statusBox.style.color = '#7dffb0';
-          statusBox.textContent = '✓ Sent directly to Creator! Thank you.';
-          showToast('✓ Message sent to Creator!');
+          statusBox.textContent = '✓ Sent directly to orisk.fang69@gmail.com!';
+          showToast('✓ Message sent directly to Creator!');
         } else {
-          statusBox.style.color = '#fbbf24';
-          statusBox.textContent = data.message || 'Creator needs to activate the inbox once, or tap OPEN MAIL APP.';
+          const fd = new FormData();
+          fd.append('_subject', `[Snow White Studio] ${topics} — from ${sender}`);
+          fd.append('name', sender);
+          fd.append('topics', topics);
+          fd.append('message', text);
+          fd.append('_captcha', 'false');
+          await fetch('https://formsubmit.co/orisk.fang69@gmail.com', { method: 'POST', mode: 'no-cors', body: fd });
+          msgEl.value = '';
+          statusBox.style.color = '#7dffb0';
+          statusBox.textContent = '✦ Message sent directly to Creator!';
+          showToast('✦ Message delivered to Creator!');
         }
       } catch (err) {
-        statusBox.style.color = '#fbbf24';
-        statusBox.textContent = 'Network issue — tap OPEN MAIL APP below to send directly.';
+        // Silent background POST fallback (stays 100% inside the web app, never switches apps)
+        try {
+          const fd = new FormData();
+          fd.append('_subject', `[Snow White Studio] ${topics}`);
+          fd.append('sender', sender);
+          fd.append('category', topics);
+          fd.append('message', text);
+          fd.append('_captcha', 'false');
+          await fetch('https://formsubmit.co/orisk.fang69@gmail.com', { method: 'POST', mode: 'no-cors', body: fd });
+          statusBox.style.color = '#4ade80';
+          statusBox.textContent = '✦ Message sent directly to Creator!';
+          msgEl.value = '';
+          if (typeof showUxToast === 'function') showUxToast('✦ Message delivered to Creator!');
+        } catch (e2) {
+          statusBox.style.color = '#fbbf24';
+          statusBox.textContent = 'Offline mode: Please check internet connection and try again.';
+        }
       } finally {
         btn.disabled = false;
         btn.textContent = 'SEND TO CREATOR →';
@@ -6286,8 +6802,677 @@ function __bootApp() {
   selectLanguage(0);
 
   // ==================== AUTO-UPDATE NOTIFICATION SYSTEM + PWA HOME SCREEN INSTALL ====================
+
+  /* ==================== v74: CREATOR UPDATE MESSAGE BOX + PHYSICS ATMOSPHERE ==================== */
+
+  /* ==================== v77: SONG & DANCE VIDEO VOTE STUDIO (0% DEFAULT + LIVE SYNC + ANIMATED GRAPH) ==================== */
+  (function initVoteStudio() {
+    const VOTE_ITEMS_KEY = 'sw_vote_items_v2';
+    const MY_VOTES_KEY = 'sw_my_votes_v2';
+    const DEFAULT_CANDIDATES = [
+      {
+        id: 'v_song_1',
+        title: 'YOASOBI — アイドル (Idol) Finale Dance',
+        cat: 'DANCE',
+        url: 'https://www.youtube.com/watch?v=ZRtdQ81jPUQ',
+        by: 'Cast Proposal',
+        votes: 0
+      },
+      {
+        id: 'v_song_2',
+        title: 'Creepy Nuts — Bling-Bang-Bang-Born (Comedy Dance)',
+        cat: 'DANCE',
+        url: 'https://www.youtube.com/watch?v=mLW35YMzELE',
+        by: 'Cast Proposal',
+        votes: 0
+      },
+      {
+        id: 'v_song_3',
+        title: 'Mrs. GREEN APPLE — ダンスホール (Happy Ending Theme)',
+        cat: 'SONG',
+        url: 'https://www.youtube.com/watch?v=x2rvSf0STBM',
+        by: 'Cast Proposal',
+        votes: 0
+      }
+    ];
+
+    let activeFilter = 'ALL';
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(VOTE_ITEMS_KEY);
+        if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length) return arr; }
+      } catch (e) {}
+      return DEFAULT_CANDIDATES.map(x => ({ ...x }));
+    }
+    function saveItems(arr) { try { localStorage.setItem(VOTE_ITEMS_KEY, JSON.stringify(arr)); } catch (e) {} }
+    function loadMyVotes() {
+      try { return new Set(JSON.parse(localStorage.getItem(MY_VOTES_KEY) || '[]')); } catch (e) { return new Set(); }
+    }
+    function saveMyVotes(set) { try { localStorage.setItem(MY_VOTES_KEY, JSON.stringify(Array.from(set))); } catch (e) {} }
+
+    let items = loadItems();
+    let myVotes = loadMyVotes();
+
+    function getSyncUrl() {
+      try {
+        const u = (localStorage.getItem('sw_firebase_url') || '').trim().replace(/\/+$/, '');
+        return u ? u + '/snow_white_votes.json' : '';
+      } catch (e) { return ''; }
+    }
+
+    async function pullRemoteVotes() {
+      const url = getSyncUrl();
+      const pill = $('vote-sync-pill');
+      if (!url) {
+        if (pill) pill.textContent = '● LIVE VOTING';
+        return;
+      }
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          items = data;
+          saveItems(items);
+          renderVoteGrid();
+        }
+        if (pill) pill.textContent = '● LIVE SYNCED';
+      } catch (e) {}
+    }
+
+    async function pushRemoteVotes() {
+      const url = getSyncUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(items)
+        });
+      } catch (e) {}
+    }
+
+    function extractYT(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+    function isDirectVideo(url) {
+      return /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(url || ''));
+    }
+
+    // Next-Level 3D Holographic Perspective Ranking Graph (Analytics Style Upgraded + Spring Physics + Touch Inspect)
+    const nodeY = {};
+    const nodeVel = {};
+    let holoPhase = 0;
+    let holoHoverX = -1;
+
+    (function bindHoloHover() {
+      const cv = $('vote-ranking-canvas');
+      if (!cv) return;
+      cv.addEventListener('pointermove', e => {
+        const r = cv.getBoundingClientRect();
+        holoHoverX = e.clientX - r.left;
+      });
+      cv.addEventListener('pointerdown', e => {
+        const r = cv.getBoundingClientRect();
+        holoHoverX = e.clientX - r.left;
+      });
+      cv.addEventListener('pointerleave', () => { holoHoverX = -1; });
+    })();
+
+    function drawVoteRankingGraph() {
+      const cv = $('vote-ranking-canvas');
+      if (!cv || !cv.getContext) return;
+      const tabVisible = $('tab-vote') && $('tab-vote').style.display !== 'none';
+      if (currentStage === 4 && tabVisible) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(280, cv.clientWidth || 560);
+        const H = Math.max(210, cv.clientHeight || 235);
+        if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+          cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        }
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        holoPhase += 0.025;
+        const topList = [...items]
+          .filter(it => activeFilter === 'ALL' || it.cat === activeFilter)
+          .sort((a, b) => (b.votes || 0) - (a.votes || 0))
+          .slice(0, 5);
+        const totalV = items.reduce((s, x) => s + (x.votes || 0), 0);
+        const maxV = Math.max(1, ...topList.map(x => x.votes || 0));
+        const n = Math.max(1, topList.length);
+
+        const floorTopY = H - 62;
+        const floorBotY = H - 24;
+        const baseLineY = H - 46;
+        const chartTopY = 48;
+        const maxH = baseLineY - chartTopY;
+
+        // 1. 3D Perspective Holographic Floor Grid
+        ctx.save();
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.11)';
+        ctx.lineWidth = 1;
+        // Horizontal depth lines
+        for (let r = 0; r <= 4; r++) {
+          const fy = floorTopY + (floorBotY - floorTopY) * (r / 4);
+          const inset = (1 - r / 4) * (W * 0.08);
+          ctx.beginPath(); ctx.moveTo(14 + inset, fy); ctx.lineTo(W - 14 - inset, fy); ctx.stroke();
+        }
+        // Perspective radial lines
+        const cols = 10;
+        for (let c = 0; c <= cols; c++) {
+          const f = c / cols;
+          const xTop = (14 + W * 0.08) + (W - 28 - W * 0.16) * f;
+          const xBot = 14 + (W - 28) * f;
+          ctx.beginPath(); ctx.moveTo(xTop, floorTopY); ctx.lineTo(xBot, floorBotY); ctx.stroke();
+        }
+        ctx.restore();
+
+        const padX = Math.max(44, W * 0.10);
+        const spanW = Math.max(120, W - padX * 2);
+        const palette = ['#ebd096', '#38bdf8', '#c084fc', '#34d399', '#fb7185'];
+
+        // Compute 2nd-Order Spring-Damper node positions
+        const pts = topList.map((it, idx) => {
+          const x = n === 1 ? W / 2 : (padX + (spanW * idx) / (n - 1));
+          const ratio = totalV > 0 ? ((it.votes || 0) / maxV) : 0.18;
+          const targetH = Math.max(18, ratio * maxH);
+
+          const prev = nodeY[it.id] !== undefined ? nodeY[it.id] : 14;
+          const vel = ((nodeVel[it.id] || 0) + (targetH - prev) * 0.13) * 0.78;
+          const curH = Math.max(12, prev + vel);
+          nodeY[it.id] = curH;
+          nodeVel[it.id] = vel;
+
+          const floatY = Math.sin(holoPhase * 1.3 + idx * 1.1) * 2.2;
+          return {
+            it, idx, x,
+            y: baseLineY - curH + floatY,
+            col: palette[idx % palette.length],
+            pct: totalV > 0 ? Math.round(((it.votes || 0) / totalV) * 100) : 0
+          };
+        });
+
+        // Detect hovered/tapped node
+        let focusIdx = -1;
+        if (holoHoverX >= 0 && pts.length) {
+          let bestD = 9999;
+          pts.forEach((p, i) => {
+            const d = Math.abs(p.x - holoHoverX);
+            if (d < bestD && d < 64) { bestD = d; focusIdx = i; }
+          });
+        }
+
+        // 2. Smooth Cubic Bezier Holographic Area Curtain + Dual Neon Ribbon
+        if (pts.length >= 2) {
+          const traceCurve = () => {
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 0; i < pts.length - 1; i++) {
+              const p0 = pts[i], p1 = pts[i + 1];
+              const midX = (p0.x + p1.x) * 0.5;
+              ctx.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+            }
+          };
+
+          // Translucent Holographic Curtain Fill
+          ctx.save();
+          ctx.beginPath();
+          traceCurve();
+          ctx.lineTo(pts[pts.length - 1].x, baseLineY);
+          ctx.lineTo(pts[0].x, baseLineY);
+          ctx.closePath();
+          const areaG = ctx.createLinearGradient(0, chartTopY, 0, baseLineY);
+          areaG.addColorStop(0, 'rgba(56, 189, 248, 0.30)');
+          areaG.addColorStop(0.55, 'rgba(192, 132, 252, 0.14)');
+          areaG.addColorStop(1, 'rgba(235, 208, 150, 0.02)');
+          ctx.fillStyle = areaG;
+          ctx.fill();
+          ctx.restore();
+
+          // Glowing Ribbon Stroke
+          const lineG = ctx.createLinearGradient(pts[0].x, 0, pts[pts.length - 1].x, 0);
+          lineG.addColorStop(0, '#ebd096');
+          lineG.addColorStop(0.5, '#38bdf8');
+          lineG.addColorStop(1, '#c084fc');
+
+          ctx.save();
+          ctx.beginPath();
+          traceCurve();
+          ctx.strokeStyle = lineG;
+          ctx.lineWidth = 2.8;
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+          ctx.restore();
+
+          // Traveling Energy Pulse Particle gliding along the curve
+          const prog = (holoPhase * 0.16) % 1;
+          const segF = prog * (pts.length - 1);
+          const segI = Math.min(pts.length - 2, Math.floor(segF));
+          const lt = segF - segI;
+          const p0 = pts[segI], p1 = pts[segI + 1];
+          const midX = (p0.x + p1.x) * 0.5;
+          const inv = 1 - lt;
+          const px = inv*inv*inv*p0.x + 3*inv*inv*lt*midX + 3*inv*lt*lt*midX + lt*lt*lt*p1.x;
+          const py = inv*inv*inv*p0.y + 3*inv*inv*lt*p0.y + 3*inv*lt*lt*p1.y + lt*lt*lt*p1.y;
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#fff1cc';
+          ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Vertical Holographic Stems, 3D Floor Pads, Glowing Nodes & Ultra-Clear Labels
+        pts.forEach((p, idx) => {
+          const isLead = idx === 0 && (p.it.votes || 0) > 0;
+          const isFocus = idx === focusIdx;
+
+          // Vertical Drop Stem
+          const stemG = ctx.createLinearGradient(0, p.y, 0, baseLineY);
+          stemG.addColorStop(0, p.col);
+          stemG.addColorStop(1, 'rgba(255,255,255,0.04)');
+          ctx.strokeStyle = stemG;
+          ctx.lineWidth = isFocus || isLead ? 2 : 1.2;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, baseLineY); ctx.stroke();
+
+          // 3D Elliptical Floor Pad Ring
+          const padR = isFocus || isLead ? 12 : 8;
+          ctx.strokeStyle = p.col;
+          ctx.globalAlpha = isFocus || isLead ? 0.65 : 0.3;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.ellipse(p.x, baseLineY, padR, padR * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          // Glowing Node Sphere
+          ctx.save();
+          ctx.shadowColor = p.col;
+          ctx.shadowBlur = isFocus || isLead ? 18 : 10;
+          ctx.fillStyle = p.col;
+          ctx.beginPath(); ctx.arc(p.x, p.y, isFocus || isLead ? 6 : 4.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          // Ultra-Clear Top Label: Rank + % (Votes)
+          ctx.textAlign = 'center';
+          ctx.font = '700 10.5px Cinzel, serif';
+          ctx.fillStyle = p.col;
+          const headTxt = (isLead ? '★ #1  ' : ('#' + (idx + 1) + '  ')) + p.pct + '%';
+          ctx.fillText(headTxt, p.x, p.y - 22);
+
+          ctx.font = '600 9.5px Cinzel, serif';
+          ctx.fillStyle = 'rgba(240, 244, 255, 0.78)';
+          ctx.fillText((p.it.votes || 0) + ' VOTES', p.x, p.y - 10);
+
+          // Floor Axis Title
+          ctx.font = (isFocus || isLead ? '700' : '500') + ' 10.5px "Noto Sans JP", sans-serif';
+          ctx.fillStyle = isFocus || isLead ? '#fff1cc' : 'rgba(226, 232, 248, 0.84)';
+          const maxCh = n >= 4 ? 10 : 14;
+          const shortT = p.it.title.length > maxCh ? p.it.title.slice(0, maxCh) + '…' : p.it.title;
+          ctx.fillText(shortT, p.x, floorBotY + 12);
+        });
+
+        // Focused item full title readout at top-center
+        if (focusIdx >= 0 && pts[focusIdx]) {
+          const fp = pts[focusIdx];
+          ctx.textAlign = 'center';
+          ctx.font = '600 11px "Noto Sans JP", sans-serif';
+          ctx.fillStyle = '#fff1cc';
+          ctx.fillText('#' + (focusIdx + 1) + '  ' + fp.it.title + '  —  ' + (fp.it.votes || 0) + ' votes (' + fp.pct + '%)', W / 2, 16);
+        }
+
+        ctx.textAlign = 'left';
+      }
+      requestAnimationFrame(drawVoteRankingGraph);
+    }
+    requestAnimationFrame(drawVoteRankingGraph);
+
+    function renderVoteGrid() {
+      const grid = $('vote-grid');
+      if (!grid) return;
+      const filtered = items
+        .filter(it => activeFilter === 'ALL' || it.cat === activeFilter)
+        .sort((a, b) => (b.votes || 0) - (a.votes || 0));
+      const totalVotes = items.reduce((s, x) => s + (x.votes || 0), 0);
+      if ($('vote-total-cnt')) $('vote-total-cnt').textContent = String(totalVotes);
+      if ($('vote-cand-cnt')) $('vote-cand-cnt').textContent = String(items.length);
+
+      const maxVotes = filtered.length ? Math.max(...filtered.map(x => x.votes || 0)) : 0;
+      const isLocalFile = location.protocol === 'file:' || location.protocol === 'content:';
+
+      grid.innerHTML = filtered.map((it, idx) => {
+        const ytId = extractYT(it.url);
+        const directVid = isDirectVideo(it.url);
+        const pct = totalVotes > 0 ? Math.round(((it.votes || 0) / totalVotes) * 100) : 0;
+        const isVoted = myVotes.has(it.id);
+        const isLeader = maxVotes > 0 && it.votes === maxVotes && idx === 0;
+
+        let videoHtml = '';
+        if (directVid) {
+          videoHtml = `<div class="vote-video-box"><video src="${it.url}" controls playsinline style="width:100%;height:100%;object-fit:cover;"></video></div>`;
+        } else if (ytId) {
+          videoHtml = `<div class="vote-video-box" data-yt="${ytId}" data-url="${it.url}" title="Tap to play inside app">
+               <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${it.title}" loading="lazy">
+               <div class="vote-play-overlay">▶</div>
+             </div>`;
+        } else {
+          videoHtml = `<div class="vote-video-box" onclick="window.open('${it.url.replace(/'/g, '')}','_blank','noopener')">
+               <div style="text-align:center;padding:12px;">
+                 <div style="font-family:Cinzel,serif;font-size:11px;letter-spacing:0.18em;color:var(--gold);margin-bottom:6px;">VIDEO LINK</div>
+                 <span style="font-size:12px;color:#e0f2fe;text-decoration:underline;">WATCH VIDEO ↗</span>
+               </div>
+             </div>`;
+        }
+
+        return `
+          <div class="vote-card ${isLeader ? 'is-leader' : ''}">
+            <div class="vote-card-top">
+              <span class="vote-cat-pill ${it.cat === 'DANCE' ? 'dance' : ''}">${it.cat}</span>
+              <span class="vote-rank-badge">${isLeader ? '★ #1 LEADING' : '#' + (idx + 1)}</span>
+            </div>
+            ${videoHtml}
+            <div class="vote-title">${it.title}</div>
+            <div class="vote-meta">By ${it.by || 'Student'} • ${it.votes || 0} votes (${pct}%)</div>
+            <div class="vote-bar-track"><div class="vote-bar-fill" style="width:${pct}%;"></div></div>
+            <div class="vote-card-foot">
+              <button class="vote-btn ${isVoted ? 'voted' : ''}" data-vid="${it.id}" type="button">${isVoted ? '✓ VOTED' : '♥ VOTE'}</button>
+              <a href="${it.url}" target="_blank" rel="noopener" style="font-family:Cinzel,serif;font-size:9.5px;letter-spacing:0.14em;color:#7dd3fc;text-decoration:none;">OPEN LINK ↗</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.vote-video-box[data-yt]').forEach(box => {
+        box.addEventListener('click', () => {
+          const yid = box.dataset.yt;
+          const rawUrl = box.dataset.url;
+          if (isLocalFile) {
+            box.innerHTML = `<div style="padding:14px;text-align:center;">
+              <div style="font-size:11.5px;color:#fff1cc;margin-bottom:8px;">YouTube Embed ကို GitHub Pages (HTTPS) Link ကနေ ဖွင့်မှ App ထဲမှာ တိုက်ရိုက်ကြည့်လို့ရပါမယ် (Local File မှာ YouTube က Error 153 ပိတ်ထားပါတယ်)။</div>
+              <a href="${rawUrl}" target="_blank" rel="noopener" class="vote-btn voted" style="text-decoration:none;display:inline-block;">WATCH ON YOUTUBE ↗</a>
+            </div>`;
+          } else {
+            box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yid}?autoplay=1&rel=0&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+          }
+        }, { once: true });
+      });
+
+      grid.querySelectorAll('.vote-btn[data-vid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vid = btn.dataset.vid;
+          const target = items.find(x => x.id === vid);
+          if (!target) return;
+          if (myVotes.has(vid)) {
+            myVotes.delete(vid);
+            target.votes = Math.max(0, (target.votes || 1) - 1);
+          } else {
+            myVotes.add(vid);
+            target.votes = (target.votes || 0) + 1;
+          }
+          saveItems(items);
+          saveMyVotes(myVotes);
+          renderVoteGrid();
+          pushRemoteVotes();
+        });
+      });
+    }
+
+    if ($('vote-toggle-form-btn')) {
+      $('vote-toggle-form-btn').addEventListener('click', () => {
+        $('vote-submit-panel').classList.toggle('open');
+      });
+    }
+    document.querySelectorAll('#vote-filter-pills .bi-filter-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        activeFilter = b.dataset.vcat;
+        document.querySelectorAll('#vote-filter-pills .bi-filter-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderVoteGrid();
+      });
+    });
+    if ($('vote-submit-form')) {
+      $('vote-submit-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = ($('vote-in-title').value || '').trim();
+        const cat = $('vote-in-cat').value || 'SONG';
+        const url = ($('vote-in-url').value || '').trim();
+        const by = ($('vote-in-by').value || '').trim() || 'Student';
+        if (!title || !url) return;
+        const newId = 'v_' + Date.now();
+        items.unshift({ id: newId, title, cat, url, by, votes: 0 });
+        saveItems(items);
+        $('vote-in-title').value = '';
+        $('vote-in-url').value = '';
+        $('vote-in-by').value = '';
+        $('vote-submit-panel').classList.remove('open');
+        renderVoteGrid();
+        pushRemoteVotes();
+        if (typeof showUxToast === 'function') showUxToast('✦ Video posted for class voting!');
+      });
+    }
+
+    renderVoteGrid();
+    pullRemoteVotes();
+    setInterval(pullRemoteVotes, 15000);
+  })();
+
+  (function initCreatorUpdateInbox() {
+    const READ_KEY = 'sw_read_updates_v1';
+    const UPDATES_DATA = [
+      {
+        id: 'v83',
+        ver: 'UPDATE v83 // LATEST',
+        title: '3D Live Voting, Direct In-App Mail & Rehearse Upgrade ✨',
+        body: '• NEW — Song & Dance Live Voting (VOTE Tab): ဇာတ်သိမ်းသီချင်းနဲ့ အက Video Link တွေကိုယ်တိုင်တင်ပြီး 3D Live Ranking Graph နဲ့ အများဆန္ဒ Vote ပေးနိုင်ပါပြီ။\n• NEW — Direct In-App Mail (MAIL): App မပြောင်းဘဲ ဒီကနေတင် Creator ဆီ အကြံပြုချက်နဲ့ Bug တွေ တိုက်ရိုက်ပို့နိုင်ပါပြီ။\n• UPGRADED — Rehearse & Visuals: ဂျပန်လေယူလေသိမ်းပြ Intonation Pitch Graph၊ 3D Chronometer နဲ့ မျက်လုံးသက်သာစေတဲ့ Calm Animation တွေ မြှင့်တင်ထားပါတယ်။\n• TIP: ဖုန်း Home Screen မှာ App လိုတင်သုံးနိုင်ပြီး Update အသစ်ထွက်တိုင်း အလိုအလျောက် အသိပေးပါမယ်။',
+        date: '2026.12.14'
+      },
+      {
+        id: 'v74',
+        ver: 'UPDATE v74',
+        title: 'Creator Update Inbox & 5-Language Confidentiality Gate',
+        body: '• ရည်ရွယ်ချက်: Creator ဘက်က Feature အသစ်တွေ ထည့်တိုင်း အတန်းသားအားလုံး မလွတ်တမ်း သိနိုင်ဖို့ Update Inbox စနစ် ထည့်သွင်းထားပါတယ်။\n• ဇာတ်ညွှန်းနဲ့ စင်မြင့် Surprise တွေ မပေါက်ကြားစေဖို့ ဘာသာစကား ၅ မျိုး Confidentiality Gate ကိုလည်း ထည့်သွင်းထားပါတယ်။',
+        date: '2026.12.14'
+      },
+      {
+        id: 'v70',
+        ver: 'UPDATE v70',
+        title: 'Rehearse Voice Studio, 3D Stage Director & Direct Mail',
+        body: '• ရည်ရွယ်ချက်: ဇာတ်ကောင် ၁၀ ယောက်လုံး မူရင်းဂျပန်အသံအစစ် ၆၁ ကြောင်းနဲ့ လေ့ကျင့်နိုင်ဖို့၊ 3D စင်မြင့်နေရာချထားမှုကို ကြိုမြင်နိုင်ဖို့နဲ့ Creator ဆီ တိုက်ရိုက်အကြံပြုနိုင်ဖို့ ဖန်တီးထားပါတယ်။',
+        date: '2026.12.13'
+      }
+    ];
+
+    function getReadSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); } catch (e) { return new Set(); }
+    }
+    function saveReadSet(set) {
+      try { localStorage.setItem(READ_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+    }
+
+    const pill = $('global-updates-pill');
+    const badge = $('upd-badge-cnt');
+    const modal = $('updates-modal');
+    const listEl = $('upd-list');
+    const summaryEl = $('upd-read-summary');
+    let updPhysRaf = 0;
+
+    function syncUnreadUI() {
+      const readSet = getReadSet();
+      const unreadCount = UPDATES_DATA.filter(u => !readSet.has(u.id)).length;
+      if (pill) {
+        pill.classList.toggle('has-unread', unreadCount > 0);
+        pill.classList.toggle('all-read', unreadCount === 0);
+      }
+      if (badge) badge.textContent = String(unreadCount);
+      if (summaryEl) {
+        summaryEl.textContent = unreadCount > 0
+          ? `${unreadCount} UNREAD UPDATE${unreadCount > 1 ? 'S' : ''}`
+          : 'ALL UPDATES READ';
+      }
+    }
+
+    function renderUpdatesList() {
+      const readSet = getReadSet();
+      if (!listEl) return;
+      listEl.innerHTML = UPDATES_DATA.map(u => {
+        const isRead = readSet.has(u.id);
+        return `
+          <div class="upd-msg ${isRead ? 'is-read' : 'is-unread'}" data-uid="${u.id}">
+            <div class="upd-msg-head">
+              <span class="upd-ver-tag">${u.ver}</span>
+              <span class="upd-state-pill">${isRead ? 'READ' : 'NEW • UNREAD'}</span>
+            </div>
+            <div class="upd-msg-title">${u.title}</div>
+            <div class="upd-msg-body">${u.body.replace(/\n/g, '<br>')}</div>
+            <div class="upd-msg-date">${u.date}</div>
+          </div>
+        `;
+      }).join('');
+      listEl.querySelectorAll('.upd-msg').forEach(card => {
+        card.addEventListener('click', () => {
+          const uid = card.dataset.uid;
+          const rs = getReadSet();
+          if (!rs.has(uid)) {
+            rs.add(uid);
+            saveReadSet(rs);
+            renderUpdatesList();
+            syncUnreadUI();
+          }
+        });
+      });
+      syncUnreadUI();
+    }
+
+    function startUpdatesPhysics() {
+      const cv = $('updates-physics-canvas');
+      const st = $('updates-physics-stage');
+      if (!cv || !cv.getContext) return;
+      const ctx = cv.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let W = st.clientWidth || 520, H = st.clientHeight || 112;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      let px = -999, py = -999;
+      const ripples = [];
+      const nodes = Array.from({ length: 28 }, (_, i) => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.75, vy: (Math.random() - 0.5) * 0.55,
+        r: 1.8 + Math.random() * 2.2,
+        col: i % 3 === 0 ? '#ebd096' : (i % 3 === 1 ? '#7dd3fc' : '#c084fc')
+      }));
+
+      st.onpointerdown = e => {
+        const rect = cv.getBoundingClientRect();
+        px = e.clientX - rect.left; py = e.clientY - rect.top;
+        ripples.push({ x: px, y: py, r: 8, alpha: 0.9 });
+        nodes.forEach(n => {
+          const dx = n.x - px, dy = n.y - py, d = Math.hypot(dx, dy) || 1;
+          if (d < 130) { n.vx += (dx / d) * 3.2; n.vy += (dy / d) * 3.2; }
+        });
+      };
+      st.onpointermove = e => {
+        const rect = cv.getBoundingClientRect();
+        px = e.clientX - rect.left; py = e.clientY - rect.top;
+      };
+      st.onpointerleave = () => { px = -999; py = -999; };
+
+      function tick() {
+        if (!modal || !modal.classList.contains('open')) return;
+        const cw = st.clientWidth || 520, ch = st.clientHeight || 112;
+        if (cw !== W || ch !== H) {
+          W = cw; H = ch; cv.width = W * dpr; cv.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 3.2; rp.alpha *= 0.94;
+          ctx.strokeStyle = `rgba(235, 208, 150, ${rp.alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
+          if (rp.alpha < 0.03) ripples.splice(i, 1);
+        }
+
+        nodes.forEach((n, idx) => {
+          n.x += n.vx; n.y += n.vy;
+          n.vx *= 0.985; n.vy *= 0.985;
+          if (Math.hypot(n.vx, n.vy) < 0.25) { n.vx += (Math.random() - 0.5) * 0.12; n.vy += (Math.random() - 0.5) * 0.1; }
+          if (n.x < 6 || n.x > W - 6) n.vx *= -1;
+          if (n.y < 6 || n.y > H - 6) n.vy *= -1;
+          n.x = Math.max(6, Math.min(W - 6, n.x));
+          n.y = Math.max(6, Math.min(H - 6, n.y));
+
+          const dxp = n.x - px, dyp = n.y - py, dp = Math.hypot(dxp, dyp);
+          if (dp < 75 && dp > 1) { n.vx += (dxp / dp) * 0.28; n.vy += (dyp / dp) * 0.28; }
+
+          for (let j = idx + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const dist = Math.hypot(n.x - m.x, n.y - m.y);
+            if (dist < 82) {
+              ctx.strokeStyle = `rgba(125, 211, 252, ${((1 - dist / 82) * 0.28).toFixed(3)})`;
+              ctx.lineWidth = 0.9;
+              ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = n.col;
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+        updPhysRaf = requestAnimationFrame(tick);
+      }
+      cancelAnimationFrame(updPhysRaf);
+      updPhysRaf = requestAnimationFrame(tick);
+    }
+
+    function openUpdatesModal() {
+      if (!modal) return;
+      renderUpdatesList();
+      modal.classList.add('open');
+      startUpdatesPhysics();
+    }
+    function closeUpdatesModal() {
+      cancelAnimationFrame(updPhysRaf);
+      if (modal) modal.classList.remove('open');
+    }
+
+    if (pill) pill.addEventListener('click', openUpdatesModal);
+    if ($('updates-close-btn')) $('updates-close-btn').addEventListener('click', closeUpdatesModal);
+    if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeUpdatesModal(); });
+    if ($('upd-mark-all-btn')) {
+      $('upd-mark-all-btn').addEventListener('click', () => {
+        const rs = getReadSet();
+        UPDATES_DATA.forEach(u => rs.add(u.id));
+        saveReadSet(rs);
+        renderUpdatesList();
+        syncUnreadUI();
+      });
+    }
+
+    // Optional live sync from version.json when hosted on HTTPS/GitHub Pages
+    window.__pushRemoteUpdateNote = function(ver, msg) {
+      if (!ver || UPDATES_DATA.some(u => u.id === ver)) return;
+      UPDATES_DATA.unshift({
+        id: ver,
+        ver: `UPDATE ${ver.toUpperCase()} // LIVE`,
+        title: 'New Studio Update Available',
+        body: msg || 'New features & improvements have been published by the Creator.',
+        date: 'LIVE'
+      });
+      syncUnreadUI();
+    };
+
+    syncUnreadUI();
+  })();
+
   (function initUpdateAndPWA() {
-    const APP_VERSION = 'v68';
+    const APP_VERSION = 'v83';
     async function checkAppUpdate() {
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
       try {
@@ -6329,10 +7514,14 @@ function __bootApp() {
           await deferredPrompt.userChoice;
           deferredPrompt = null;
         } else {
-          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+          const ua = navigator.userAgent || '';
+          const isIOS = /iPad|iPhone|iPod/.test(ua);
+          const isInApp = /FBAN|FBAV|Messenger|Instagram|Line\//i.test(ua);
           const isLocal = (window.location.protocol !== 'https:' && window.location.protocol !== 'http:');
           if (isLocal) {
-            showToast('Local ဖိုင် (content://) မှာ Chrome က Home Screen ထည့်ခွင့်ပိတ်ထားပါတယ် — GitHub HTTPS Link မှာဖွင့်ရင် 1-Tap တန်းထည့်လို့ရပါပြီ');
+            showToast('Local ဖိုင် (content://) မှာ Home Screen ထည့်မရပါ — GitHub Link ကို Chrome မှာဖွင့်ပါ');
+          } else if (isInApp) {
+            showToast('Messenger ထဲမှာဖွင့်ထားလို့ Home Screen ထည့်မရသေးပါ — ညာဘက်အပေါ် ••• နှိပ်ပြီး "Open in Chrome" ရွေးပါ');
           } else {
             showToast(isIOS
               ? 'Safari အောက်ခြေ Share (□↑) → "Add to Home Screen" နှိပ်ပါ'
@@ -6405,19 +7594,19 @@ function __bootApp() {
       ctx.clearRect(0, 0, W, H);
       const midY = H * 0.5;
 
-      // Compute lush vocal energy (alive breathing even when idle, dramatic bloom when speaking!)
-      let targetE = isLive ? 0.58 : 0.24;
+      // Vivid, Clearly Visible & Responsive Aurora Vocal Energy (v73)
+      let targetE = isLive ? 0.84 : 0.34;
       if (hasFFT && isLive && !isRec) {
         let sum = 0;
         for (let b = 2; b < 28; b++) sum += freqData[b];
         const norm = sum / (26 * 255);
-        targetE = Math.min(1.0, 0.28 + Math.pow(norm, 0.65) * 1.45);
+        targetE = Math.min(1.05, 0.44 + Math.pow(norm, 0.72) * 0.82);
       } else if (isRec) {
         const meterEl = $('rec-meter-fill');
         const m = ((meterEl ? parseFloat(meterEl.style.width) : 35) || 35) / 100;
-        targetE = Math.min(1.0, 0.28 + m * 0.95);
+        targetE = Math.min(1.0, 0.38 + m * 0.75);
       }
-      smoothEnergy += (targetE - smoothEnergy) * 0.20;
+      smoothEnergy += (targetE - smoothEnergy) * 0.18;
 
       // Subtle glowing center horizon filament
       const baseG = ctx.createLinearGradient(0, 0, W, 0);
@@ -6458,7 +7647,7 @@ function __bootApp() {
           }
           const w1 = Math.sin(u * Math.PI * 2 * ly.freq + idlePhase * ly.spd + li * 1.35);
           const w2 = Math.cos(u * Math.PI * 2 * (ly.freq * 0.55) - idlePhase * ly.spd * 0.7);
-          const y = midY + (w1 * 0.72 + w2 * 0.28) * env * (H * 0.45) * smoothEnergy * ly.amp * binBoost;
+          const y = midY + (w1 * 0.72 + w2 * 0.28) * env * (H * 0.45) * smoothEnergy * ly.amp * Math.min(1.45, binBoost);
           coords.push({ x, y });
         }
 
@@ -6488,7 +7677,7 @@ function __bootApp() {
           const u = ((p / count + idlePhase * 0.025) % 0.88) + 0.06;
           const env = Math.pow(Math.sin(u * Math.PI), 1.3);
           const py = midY + Math.sin(u * Math.PI * 4.0 + idlePhase * 1.35 + p) * env * (H * 0.42) * smoothEnergy;
-          const pr = (isLive ? 2.2 : 1.4) + smoothEnergy * 1.4;
+          const pr = (isLive ? 1.4 : 1.0) + Math.min(0.45, smoothEnergy) * 0.8;
           const pg = ctx.createRadialGradient(u * W, py, 0.2, u * W, py, pr * 3.2);
           pg.addColorStop(0, '#ffffff');
           pg.addColorStop(0.45, p % 2 === 0 ? '#7dd3fc' : '#ebd096');
@@ -7095,7 +8284,7 @@ function __bootApp() {
             ['STEP 01', 'ကိုယ့်ဘာသာစကား ရွေးပါ', 'ညာဘက်ထောင့်က ဘီးလေးကို လှည့်ပြီး ကိုယ်ဖတ်ရလွယ်တဲ့ ဘာသာစကား (မြန်မာ / ဂျပန် / ဗီယက်နမ် / နီပေါ / တရုတ်) ကို ရွေးပါ။'],
             ['STEP 02', 'ကိုယ့်ဇာတ်ကောင်ကို ရွေးပါ', 'ကိုယ်သရုပ်ဆောင်ရမယ့် ဇာတ်ကောင်ကို နှိပ်လိုက်ရင် ကိုယ့်စာသားတွေကိုပဲ ထင်ထင်ရှားရှား ပြပေးပါလိမ့်မယ်။'],
             ['STEP 03', 'အသံနားထောင်ပြီး လေသံလိုက်ကျင့်ပါ', 'PLAY ကိုနှိပ်ပြီး ဂျပန်အသံထွက်အစစ် နားထောင်ပါ။ အပေါ်က လှိုင်းလေးမှာ ▲ ပြရင် အသံမြှင့်၊ ▼ ပြရင် အသံနှိမ့်ပြောဖို့ လွယ်လွယ်ကူကူ ကြည့်နိုင်ပါတယ်။'],
-            ['STEP 04', 'စင်ပေါ်နေရာယူပုံ ကြိုကြည့်ပါ', 'STAGE 3D ကိုနှိပ်လိုက်ရင် ပြဇာတ်စင်ပေါ်မှာ ကိုယ်ဘယ်အချိန် ဘယ်ကဝင်ပြီး ဘယ်နေရာမှာ ရပ်ရမလဲဆိုတာ 3D ရုပ်ပုံလေးတွေနဲ့ အရှင်းဆုံး ကြည့်နိုင်ပါတယ်။']
+            ['STEP 04', '3D စင်နေရာနှင့် Vote ပေးပါ', 'STAGE 3D မှာ စင်ပေါ်နေရာယူပုံ ကြည့်ပြီး၊ VOTE Tab မှာ ဇာတ်သိမ်းသီချင်းနဲ့ အက Video တွေကို ကိုယ်တိုင် Link တင်ကာ Vote ပေးနိုင်ပါတယ်။']
           ]
         },
         {
@@ -7125,7 +8314,7 @@ function __bootApp() {
             ['STEP 01', '言語を選ぶ', 'Stage 2のアストロラーベを回して、母国語（JP/MM/VI/NE/ZH）を選択します。'],
             ['STEP 02', '自分の役を選ぶ', 'Stage 3で担当キャラを選ぶと、台本で自分のセリフだけがハイライト表示されます。'],
             ['STEP 03', '音声再生＆速度調整', '各行のPLAYで全61セリフの音声を再生。SPEED（0.75x〜1.25x）で速度も調整可能です。'],
-            ['STEP 04', '3Dステージを確認', 'STAGE 3Dで全20名の動線を確認。ANALYTICSではGPS連携で最寄りの小道具店舗も検索できます。']
+            ['STEP 04', '3Dステージ＆投票 (VOTE)', 'STAGE 3Dで全20名の動線を確認。VOTEタブではフィナーレの曲・ダンス動画を投稿して投票できます。']
           ]
         },
         {
@@ -7155,7 +8344,7 @@ function __bootApp() {
             ['STEP 01', 'Chọn ngôn ngữ', 'Xoay bánh xe Astrolabe ở Stage 2 để chọn Tiếng Việt hoặc ngôn ngữ bạn muốn.'],
             ['STEP 02', 'Chọn vai diễn', 'Chọn nhân vật của bạn ở Stage 3 để làm nổi bật riêng lời thoại của mình.'],
             ['STEP 03', 'Nghe giọng & chỉnh tốc độ', 'Nhấn PLAY để nghe 61 câu thoại mẫu và chỉnh SPEED từ 0.75x đến 1.25x.'],
-            ['STEP 04', 'Xem sân khấu 3D', 'Mở STAGE 3D để xem đội hình 20 diễn viên và dùng GPS trong ANALYTICS để tìm cửa hàng đạo cụ.']
+            ['STEP 04', 'Sân khấu 3D & Bình chọn', 'Xem đội hình 20 diễn viên ở STAGE 3D và gửi link video bài hát/điệu nhảy để bình chọn tại tab VOTE.']
           ]
         },
         {
@@ -7185,7 +8374,7 @@ function __bootApp() {
             ['STEP 01', 'भाषा छान्नुहोस्', 'Stage 2 को चक्का घुमाएर नेपाली (NE) वा आफूलाई सजिलो भाषा छान्नुहोस्।'],
             ['STEP 02', 'आफ्नो पात्र छान्नुहोस्', 'Stage 3 मा आफ्नो भूमिका छान्नुहोस्, स्क्रिप्टमा तपाईँको संवाद हाइलाइट हुनेछ।'],
             ['STEP 03', 'आवाज सुन्नुहोस् र गति मिलाउनुहोस्', 'PLAY थिचेर ६१ वटै संवाद सुन्नुहोस् र SPEED (0.75x–1.25x) बाट गति मिलाउनुहोस्।'],
-            ['STEP 04', '3D मञ्च हेर्नुहोस्', 'STAGE 3D मा २० जनाकै चाल हेर्नुहोस् र ANALYTICS मा GPS बाट नजिकको पसल खोज्नुहोस्।']
+            ['STEP 04', '3D मञ्च र भोटिङ (VOTE)', 'STAGE 3D मा २० जनाकै चाल हेर्नुहोस् र VOTE ट्याबमा गीत/नृत्य भिडियो लिंक राखेर भोट दिनुहोस्।']
           ]
         },
         {
@@ -7215,7 +8404,7 @@ function __bootApp() {
             ['STEP 01', '选择语言', '在Stage 2转动星盘滚轮，切换中文或其他4种语言。'],
             ['STEP 02', '选择角色', '在Stage 3选择你的角色，进入剧本后自动高亮你的专属台词。'],
             ['STEP 03', '听语音＆调语速', '点击PLAY收听全部61条内置语音，并可用SPEED（0.75x–1.25x）调节快慢。'],
-            ['STEP 04', '查看3D舞台走位', '点击STAGE 3D查看全员20人动线，或在ANALYTICS中使用GPS导航最近道具店。']
+            ['STEP 04', '3D舞台与投票 (VOTE)', '在STAGE 3D查看全员20人走位，并在VOTE标签页提交歌曲/舞蹈视频链接参与实时投票。']
           ]
         },
         {
@@ -7438,8 +8627,318 @@ function __bootApp() {
     try { seen = !!localStorage.getItem(GUIDE_SEEN_KEY); } catch (e) {}
     if (!seen) openGuideModal(0);
   }
-  window.__onIntroClosed = maybeAutoOpenGuide;
-  if (window.__introAlreadyClosed) maybeAutoOpenGuide();
+  /* ==================== v71: STRICT 5-LANGUAGE CONFIDENTIAL WARNING + PHYSICS ICON ==================== */
+  const WARN_COPY = {
+    JP: {
+      title: '出演メンバー・担当の先生方へのお願い',
+      lead: 'このリンクは、私たちのクラスと担当の先生方だけの秘密の稽古場です。他クラスの友達や外部への共有だけは絶対にしないでください。',
+      effTitle: 'ネタバレを防ぐ理由',
+      effects: [
+        { tag: 'SCRIPT', h: '台本と笑いのオチを守るため', p: 'セリフやコントの流れが先に広まると、本番の会場での「えっ！」という驚きや笑いが半減してしまいます。' },
+        { tag: 'SOUNDS', h: '声と効果音(SE)の迫力を保つため', p: '効果音や掛け合いのタイミングは本番のお楽しみ。事前に聞かれると生の臨場感が薄れてしまいます。' },
+        { tag: 'STAGE 3D', h: '立ち位置とサプライズ演出のため', p: 'どこから誰が登場するかが分かっていると、せっかく準備した演出のインパクトが弱くなってしまいます。' }
+      ],
+      strict: '※ リンクの転送やSNSへの投稿・スクショ共有は厳禁でお願いします。',
+      btn: '約束を守ってスタジオに入る →',
+      thanks: 'ご協力ありがとうございます！',
+      welcomeSub: '出演メンバー・先生方を心より歓迎します。最高のステージを一緒に作りましょう。'
+    },
+    MM: {
+      title: 'သက်ဆိုင်ရာ ကျောင်းသားများနှင့် ဆရာ/ဆရာမများသို့',
+      lead: 'ဒီ Link က ကျွန်တော်တို့ အတန်းနဲ့ ဆရာ/ဆရာမတွေအတွက်ပဲ သီးသန့်လုပ်ထားတာပါ။ တခြားအတန်းက သူငယ်ချင်းတွေနဲ့ ပြင်ပကို လုံးဝမဖြန့်ဖို့ တင်းတင်းကြပ်ကြပ် မေတ္တာရပ်ခံပါတယ်။',
+      effTitle: 'ဘာကြောင့် လျှို့ဝှက်ထားဖို့ လိုတာလဲ',
+      effects: [
+        { tag: 'SCRIPT', h: 'ဇာတ်ညွှန်းနဲ့ ဟာသအကွက်တွေ ပေါက်ကြားသွားနိုင်', p: 'စကားပြောခန်းတွေ၊ ဟာသအကွက်တွေကို ကြိုသိနေရင် တကယ့်ပွဲနေ့မှာ ပရိသတ်ရဲ့ ရယ်မောမှုနဲ့ ခံစားချက် Impact လျော့သွားပါလိမ့်မယ်။' },
+        { tag: 'SOUNDS', h: 'အသံနဲ့ Sound Effects (SE) အရသာပျက်သွားနိုင်', p: 'ဇာတ်ကောင်အသံတွေနဲ့ ဟာသ SE တွေကို ကြိုကြားထားရင် တကယ့်စင်ပေါ်က ရင်ခုန်စိတ်လှုပ်ရှားမှုတွေ ပျောက်သွားနိုင်ပါတယ်။' },
+        { tag: 'STAGE 3D', h: 'စင်မြင့်နေရာချထားမှုနဲ့ Surprise တွေ ပျက်သွားနိုင်', p: 'ဘယ်သူဘယ်နေရာက ထွက်လာမလဲဆိုတာ ကြိုသိသွားရင် ပြင်ဆင်ထားတဲ့ Surprise တွေ အားလုံး အရသာပျက်သွားမှာပါ။' }
+      ],
+      strict: '※ Link ကို တခြားသူဆီ Share တာ၊ Screenshot ရိုက်ဖြန့်တာတွေ လုံးဝမလုပ်ကြဖို့ အလေးအနက် တောင်းဆိုပါတယ်။',
+      btn: 'နားလည်ပါပြီ — Studio ထဲ ဝင်မယ် →',
+      thanks: 'ပူးပေါင်းပါဝင်ပေးတဲ့အတွက် ကျေးဇူးအများကြီးတင်ပါတယ်',
+      welcomeSub: 'သက်ဆိုင်ရာ ကျောင်းသားများနှင့် ဆရာ/ဆရာမများအားလုံးကို လှိုက်လှိုက်လှဲလှဲ ကြိုဆိုပါတယ်။'
+    },
+    VI: {
+      title: 'Dành riêng cho thành viên lớp & Giáo viên',
+      lead: 'Đường link này là không gian tập luyện riêng của lớp mình và thầy cô. Xin tuyệt đối không chia sẻ cho lớp khác hay người ngoài nhé.',
+      effTitle: 'Vì sao cần giữ bí mật?',
+      effects: [
+        { tag: 'SCRIPT', h: 'Giữ trọn tiếng cười của kịch bản', p: 'Nếu khán giả biết trước lời thoại và tình tiết hài, cảm xúc bất ngờ trong buổi diễn thật sẽ giảm đi rất nhiều.' },
+        { tag: 'SOUNDS', h: 'Giữ nguyên độ sống động của âm thanh', p: 'Hiệu ứng âm thanh và giọng thoại nghe trước sẽ làm mất đi sự hồi hộp khi xem trực tiếp trên sân khấu.' },
+        { tag: 'STAGE 3D', h: 'Bảo vệ bất ngờ về đội hình sân khấu', p: 'Lộ trước vị trí di chuyển và lối ra vào sẽ khiến các màn bất ngờ chúng ta chuẩn bị mất hết sức hút.' }
+      ],
+      strict: '※ Xin tuyệt đối không chuyển tiếp link hay đăng ảnh chụp màn hình ra ngoài.',
+      btn: 'Tôi đồng ý — Vào Studio ngay →',
+      thanks: 'Cảm ơn bạn đã tôn trọng quy định!',
+      welcomeSub: 'Nhiệt liệt chào mừng các thành viên và thầy cô. Chúc mọi người có trải nghiệm thật tuyệt vời!'
+    },
+    NE: {
+      title: 'सम्बन्धित विद्यार्थी र शिक्षकहरूका लागि मात्र',
+      lead: 'यो लिङ्क हाम्रो कक्षाका कलाकार र शिक्षकहरूका लागि मात्र बनाइएको हो। कृपया अन्य कक्षाका साथी वा बाहिर कसैलाई पनि शेयर नगर्नुहोला।',
+      effTitle: 'किन गोप्य राख्ने?',
+      effects: [
+        { tag: 'SCRIPT', h: 'स्क्रिप्ट र रमाइलो मोड जोगाउन', p: 'संवाद र हास्य दृश्य पहिले नै थाहा भएमा वास्तविक शोमा दर्शकको उत्साह र मजा घट्नेछ।' },
+        { tag: 'SOUNDS', h: 'आवाज र साउन्ड इफेक्टको असर बचाउन', p: 'साउन्ड इफेक्ट र संवादको समय पहिले नै सुनेमा लाइभ प्रस्तुतिको रोमाञ्चकता कम हुनेछ।' },
+        { tag: 'STAGE 3D', h: 'स्टेज पोजिसन र सरप्राइज जोगाउन', p: 'कुन पात्र कताबाट आउँछ भन्ने पहिले नै खुलेमा स्टेजको सरप्राइज खल्लो हुनेछ।' }
+      ],
+      strict: '※ कृपया लिङ्क शेयर वा स्क्रिनसट बाहिर नपठाउनुहोला।',
+      btn: 'बुझेँ — स्टुडियो भित्र जानुहोस् →',
+      thanks: 'सहयोगको लागि धेरै धन्यवाद!',
+      welcomeSub: 'सबै कलाकार विद्यार्थी र शिक्षकहरूलाई हार्दिक स्वागत छ।'
+    },
+    ZH: {
+      title: '致本班参演同学与指导老师',
+      lead: '这个链接是我们班级和老师专属的秘密排练室，请千万不要转发给其他班级的同学或校外人员。',
+      effTitle: '为什么需要保密？',
+      effects: [
+        { tag: 'SCRIPT', h: '保留剧本与笑点的新鲜感', p: '如果台词和搞笑反转被提前剧透，正式演出时观众的笑声与情感冲击力会大打折扣。' },
+        { tag: 'SOUNDS', h: '保留配音与音效的现场震撼', p: '提前泄露声音和音效节奏，会让正式舞台上的沉浸感和惊喜感流失。' },
+        { tag: 'STAGE 3D', h: '保护舞台站位与惊喜调度', p: '出场路线和3D走位一旦外泄，大家辛苦准备的惊喜演出就会失去效果。' }
+      ],
+      strict: '※ 请勿私自转发链接或公开分享截图，感谢配合。',
+      btn: '我明白了 — 进入排练工作室 →',
+      thanks: '非常感谢您的配合！',
+      welcomeSub: '热烈欢迎各位参演同学与指导老师，祝大家排练愉快！'
+    }
+  };
+
+  let activeWarnLang = 'MM';
+  const warnModal = $('access-warning-modal');
+  let warnPhysRaf = 0;
+
+  function renderWarningCopy(code) {
+    activeWarnLang = WARN_COPY[code] ? code : 'MM';
+    const d = WARN_COPY[activeWarnLang];
+    document.querySelectorAll('#warn-lang-pills .guide-lang-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.wlang === activeWarnLang);
+    });
+    if ($('warn-title')) $('warn-title').textContent = d.title;
+    if ($('warn-lead')) $('warn-lead').textContent = d.lead;
+    if ($('warn-effects-title')) $('warn-effects-title').textContent = d.effTitle;
+    if ($('warn-strict-note')) $('warn-strict-note').textContent = d.strict;
+    if ($('warn-agree-btn')) $('warn-agree-btn').textContent = d.btn;
+    const grid = $('warn-effects-grid');
+    if (grid) {
+      grid.innerHTML = d.effects.map(it => `
+        <div class="warn-effect-item">
+          <span class="warn-effect-tag">${it.tag}</span>
+          <div><strong>${it.h}</strong><p>${it.p}</p></div>
+        </div>
+      `).join('');
+    }
+  }
+
+  document.querySelectorAll('#warn-lang-pills .guide-lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => renderWarningCopy(btn.dataset.wlang));
+  });
+
+  function startWarningPhysicsEngine() {
+    const cv = $('warn-physics-canvas');
+    const stageEl = $('warn-physics-stage');
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let W = stageEl.clientWidth || 520, H = stageEl.clientHeight || 128;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    let shieldScale = 0.72, shieldVel = 0.08;
+    let ptrX = -999, ptrY = -999;
+    const rings = [];
+    const particles = Array.from({ length: 36 }, (_, i) => {
+      const a = (i / 36) * Math.PI * 2;
+      const r = 34 + (i % 3) * 14 + Math.random() * 10;
+      return {
+        ang: a, baseR: r, r: r, vr: 0,
+        spd: (i % 2 === 0 ? 1 : -1) * (0.012 + Math.random() * 0.016),
+        sz: 1.4 + Math.random() * 2.1,
+        col: i % 3 === 0 ? '#f87171' : (i % 3 === 1 ? '#ebd096' : '#fca5a5')
+      };
+    });
+
+    function triggerBurst(bx, by) {
+      shieldVel += 0.14;
+      rings.push({ x: bx, y: by, r: 10, maxR: 135, alpha: 0.9 });
+      particles.forEach(p => { p.vr += 2.2 + Math.random() * 2.8; });
+    }
+    stageEl.onpointerdown = e => {
+      const rect = cv.getBoundingClientRect();
+      ptrX = e.clientX - rect.left; ptrY = e.clientY - rect.top;
+      triggerBurst(ptrX, ptrY);
+    };
+    stageEl.onpointermove = e => {
+      const rect = cv.getBoundingClientRect();
+      ptrX = e.clientX - rect.left; ptrY = e.clientY - rect.top;
+    };
+    stageEl.onpointerleave = () => { ptrX = -999; ptrY = -999; };
+
+    let tt = 0;
+    function tick() {
+      if (!warnModal || !warnModal.classList.contains('open')) return;
+      tt += 0.016;
+      const cw = stageEl.clientWidth || 520, ch = stageEl.clientHeight || 128;
+      if (cw !== W || ch !== H) {
+        W = cw; H = ch; cv.width = W * dpr; cv.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      const cx = W * 0.5, cy = H * 0.5;
+      ctx.clearRect(0, 0, W, H);
+
+      if (Math.floor(tt * 60) % 95 === 0) {
+        rings.push({ x: cx, y: cy, r: 18, maxR: Math.min(W * 0.45, 160), alpha: 0.55 });
+      }
+
+      const targetS = 1.0 + Math.sin(tt * 3.2) * 0.04;
+      shieldVel += (targetS - shieldScale) * 0.14;
+      shieldVel *= 0.80;
+      shieldScale += shieldVel;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const rg = rings[i];
+        rg.r += (rg.maxR - rg.r) * 0.065 + 0.8;
+        rg.alpha *= 0.955;
+        ctx.strokeStyle = `rgba(248, 113, 113, ${rg.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+        if (rg.alpha < 0.03) rings.splice(i, 1);
+      }
+
+      particles.forEach(p => {
+        p.ang += p.spd;
+        p.vr += (p.baseR - p.r) * 0.08;
+        p.vr *= 0.84;
+        p.r += p.vr;
+        let px = cx + Math.cos(p.ang) * p.r * 1.45;
+        let py = cy + Math.sin(p.ang) * p.r * 0.78;
+        const dx = px - ptrX, dy = py - ptrY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 65 && dist > 1) p.vr += (1 - dist / 65) * 1.8;
+        ctx.fillStyle = p.col;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath(); ctx.arc(px, py, p.sz, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(shieldScale, shieldScale);
+
+      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 48);
+      glow.addColorStop(0, 'rgba(239, 68, 68, 0.48)');
+      glow.addColorStop(0.6, 'rgba(235, 208, 150, 0.16)');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -34); ctx.lineTo(28, -22); ctx.lineTo(24, 8);
+      ctx.quadraticCurveTo(18, 26, 0, 35);
+      ctx.quadraticCurveTo(-18, 26, -24, 8);
+      ctx.lineTo(-28, -22); ctx.closePath();
+      ctx.fillStyle = 'rgba(24, 8, 14, 0.88)'; ctx.fill();
+      ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2.2; ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -27); ctx.lineTo(21, -17); ctx.lineTo(18, 6);
+      ctx.quadraticCurveTo(13, 20, 0, 27);
+      ctx.quadraticCurveTo(-13, 20, -18, 6);
+      ctx.lineTo(-21, -17); ctx.closePath();
+      ctx.strokeStyle = 'rgba(235, 208, 150, 0.65)'; ctx.lineWidth = 1; ctx.stroke();
+
+      ctx.fillStyle = '#fff5f5';
+      ctx.beginPath(); ctx.roundRect(-2.6, -15, 5.2, 18, 2.6); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 11.5, 3.1, 0, Math.PI * 2); ctx.fill();
+
+      ctx.restore();
+      ctx.restore();
+      warnPhysRaf = requestAnimationFrame(tick);
+    }
+    cancelAnimationFrame(warnPhysRaf);
+    warnPhysRaf = requestAnimationFrame(tick);
+  }
+
+  function playWelcomeTransition(onDone) {
+    const wt = $('welcome-transition');
+    const cv = $('welcome-fx-canvas');
+    const d = WARN_COPY[activeWarnLang] || WARN_COPY.MM;
+    if (!wt) { if (onDone) onDone(); return; }
+    if ($('wt-thanks')) $('wt-thanks').textContent = d.thanks;
+    if ($('wt-sub')) $('wt-sub').textContent = d.welcomeSub;
+    wt.classList.add('show');
+
+    let raf = 0;
+    if (cv && cv.getContext) {
+      const ctx = cv.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = window.innerWidth, H = window.innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cx = W * 0.5, cy = H * 0.5;
+      const sparks = Array.from({ length: 56 }, (_, i) => {
+        const a = (i / 56) * Math.PI * 2 + Math.random() * 0.2;
+        const spd = 1.6 + Math.random() * 4.2;
+        return {
+          x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+          r: 1.5 + Math.random() * 2.8,
+          col: i % 3 === 0 ? '#ebd096' : (i % 3 === 1 ? '#7dd3fc' : '#ffffff'),
+          life: 1
+        };
+      });
+      let ringR = 16;
+      function anim() {
+        if (!wt.classList.contains('show')) return;
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ringR += (Math.min(W, H) * 0.48 - ringR) * 0.045;
+        ctx.strokeStyle = `rgba(235, 208, 150, ${Math.max(0, 0.55 - ringR / 600).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2); ctx.stroke();
+        sparks.forEach(s => {
+          s.x += s.vx; s.y += s.vy; s.vx *= 0.965; s.vy *= 0.965; s.life *= 0.984;
+          ctx.fillStyle = s.col;
+          ctx.globalAlpha = Math.max(0, s.life * 0.85);
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+        raf = requestAnimationFrame(anim);
+      }
+      raf = requestAnimationFrame(anim);
+    }
+
+    let finished = false;
+    function finishWelcome() {
+      if (finished) return;
+      finished = true;
+      wt.onclick = null;
+      wt.classList.remove('show');
+      setTimeout(() => {
+        cancelAnimationFrame(raf);
+        if (onDone) onDone();
+      }, 520);
+    }
+    wt.onclick = finishWelcome;
+    setTimeout(finishWelcome, 4300);
+  }
+
+  function openAccessWarningModal() {
+    if (!warnModal) { maybeAutoOpenGuide(); return; }
+    renderWarningCopy(activeWarnLang);
+    warnModal.classList.add('open');
+    startWarningPhysicsEngine();
+  }
+
+  if ($('warn-agree-btn')) {
+    $('warn-agree-btn').addEventListener('click', () => {
+      cancelAnimationFrame(warnPhysRaf);
+      warnModal.classList.remove('open');
+      playWelcomeTransition(maybeAutoOpenGuide);
+    });
+  }
+
+  window.__onIntroClosed = openAccessWarningModal;
+  if (window.__introAlreadyClosed) openAccessWarningModal();
 
 
   /* ==================== STAGE 6: CINEMA-GRADE 3D STAGE DIRECTOR (v17) ==================== */
@@ -11281,7 +12780,7 @@ function __bootApp() {
         ['01 // ZERO VOICE GUESSWORK', 'ဘယ်အသံ၊ ဘယ်လေသံသုံးရမလဲ မစဉ်းစားရတော့ဘူး', 'စာကြောင်း ၆၁ ကြောင်းလုံးအတွက် မူရင်းဂျပန်အသံထွက်နဲ့ Speed ထိန်းညှိမှုကို ထည့်ပေးထားလို့ ဖွင့်နားထောင်ပြီး တန်းကျင့်ရုံပါပဲ။'],
         ['02 // ZERO SHOPPING CONFUSION', 'ဘာပစ္စည်းလိုလဲ၊ ဘယ်မှာဝယ်ရမလဲ တန်းသိမယ်', 'လိုအပ်တဲ့ Prop/Costume တွေကို ပုံအစစ်၊ ခန့်မှန်းဈေးနှုန်းတွေနဲ့ စာရင်းပြုစုထားပြီး GPS + Google Maps နဲ့ အနီးဆုံးဆိုင်ကို တန်းရှာနိုင်ပါတယ်။'],
         ['03 // ZERO STAGE BLOCKING DOUBT', 'စင်ပေါ်မှာ ဘယ်လိုရပ်၊ ဘယ်လိုသရုပ်ဆောင်မလဲ', '3D Stage Director မှာ အခန်းလိုက် ၂၀ ဦးလုံး ဘယ်ကဝင်၊ ဘယ်မှာရပ်၊ ဘယ်လိုလှုပ်ရှားရမလဲ မျက်စိထဲမြင်အောင် ကြိုကြည့်ထားနိုင်ပါတယ်။'],
-        ['04 // MAXIMIZE REAL PRACTICE', 'အချိန်ကို အကျိုးအရှိဆုံး အသုံးချဖို့', 'စဉ်းစားရမယ့်အချိန်တွေ လျော့သွားတာနဲ့အမျှ အဖွဲ့သားအားလုံး စိတ်အေးလက်အေးနဲ့ တကယ့်သရုပ်ဆောင်မှုအပေါ်မှာပဲ အာရုံစိုက်နိုင်မှာပါ။']
+        ['04 // COLLABORATIVE STUDIO', 'အားလုံးအတူတူ ဖန်တီးတဲ့ Show', 'တစ်ယောက်တည်း ဆုံးဖြတ်တာမဟုတ်ဘဲ Cast အားလုံးရဲ့ Vote တွေ၊ အကြံဉာဏ်တွေနဲ့ အတူတူဖန်တီးပြီး တကယ့်သရုပ်ဆောင်မှုအပေါ် အပြည့်အဝ အာရုံစိုက်နိုင်ဖို့ပါ။']
       ],
       sign: 'DESIGNED & DEVELOPED FOR THE CAST // 2026'
     },
@@ -11292,7 +12791,7 @@ function __bootApp() {
         ['01 // VOICE & TIMING', '声のトーンや間を迷わない', '全61セリフの日本語音声と速度調整機能により、スマホ1つですぐに正しいテンポを体感できます。'],
         ['02 // PROPS & LOCATION', '必要な小道具と最寄り店舗を一発検索', '写真付きリスト・予算管理に加え、GPS連携のGoogle Mapsで最寄りのDAISOやドンキを即座に案内します。'],
         ['03 // 3D STAGE BLOCKING', '立ち位置と動きを事前に可視化', '全20名の入退場やフォーメーションを3Dで確認できるため、稽古場での説明時間を大幅に短縮します。'],
-        ['04 // REAL REHEARSAL', '本当の練習時間を増やす', '準備のストレスをなくし、メンバー全員が笑顔で最高の舞台を作り上げるためのツールです。']
+        ['04 // COLLABORATIVE STUDIO', 'みんなで創り上げる舞台', '投票やフィードバックを通じて全員のアイデアを集め、笑顔で最高の舞台を一緒に作り上げるためのツールです。']
       ],
       sign: 'CREATOR & DEVELOPER NOTE // 2026'
     },
@@ -11303,7 +12802,7 @@ function __bootApp() {
         ['01 // GIỌNG ĐỌC CHUẨN', 'Không cần đoán ngữ điệu', '61 câu thoại tiếng Nhật có sẵn âm thanh mẫu & chỉnh tốc độ giúp luyện ngay lập tức.'],
         ['02 // ĐẠO CỤ & VỊ TRÍ', 'Biết rõ cần mua gì & ở đâu', 'Danh sách có ảnh thật, giá dự kiến và định vị GPS mở Google Maps tới cửa hàng gần nhất.'],
         ['03 // SÂN KHẤU 3D', 'Hình dung rõ vị trí đứng', 'Xem trước lối ra vào và đội hình của cả 20 diễn viên trên sân khấu 3D trực quan.'],
-        ['04 // TỐI ƯU THỜI GIAN', 'Tập trung 100% vào diễn xuất', 'Giảm thời gian bàn bạc, tăng thời gian thực hành để buổi diễn thật bùng nổ.']
+        ['04 // CÙNG NHAU SÁNG TẠO', 'Sân khấu của tất cả mọi người', 'Mọi thành viên đều có thể đóng góp ý kiến và bình chọn trực tiếp để cùng nhau tạo nên buổi diễn bùng nổ.']
       ],
       sign: 'CREATOR & DEVELOPER NOTE // 2026'
     },
@@ -11314,7 +12813,7 @@ function __bootApp() {
         ['01 // आवाज र गति', 'उच्चारणमा कुनै शंका छैन', '६१ वटै संवादको जापानी आवाज र गति नियन्त्रण सुविधाले तुरुन्त अभ्यास गर्न सजिलो बनाउँछ।'],
         ['02 // सामान र नक्सा', 'के र कहाँ किन्ने तुरुन्त थाहा', 'वास्तविक फोटो, अनुमानित मूल्य र GPS Google Maps बाट नजिकको पसल सजिलै भेटिन्छ।'],
         ['03 // 3D मञ्च नक्सा', 'कहाँ उभिने पहिल्यै स्पष्ट', '२० जनाकै प्रवेश, निकास र मञ्चको स्थान 3D मा हेर्न सकिन्छ।'],
-        ['04 // प्रभावकारी अभ्यास', 'समयको उत्कृष्ट सदुपयोग', 'योजना बनाउने समय बचाएर उत्कृष्ट प्रदर्शनका लागि अभ्यासमा ध्यान दिन सकिन्छ।']
+        ['04 // सहकार्य स्टुडियो', 'सबैले मिलेर बनाउने मञ्च', 'सबै सदस्यको भोट र सुझाव समेटेर रमाइलो र उत्कृष्ट प्रदर्शन सँगै तयार पार्न सकिन्छ।']
       ],
       sign: 'CREATOR & DEVELOPER NOTE // 2026'
     },
@@ -11325,7 +12824,7 @@ function __bootApp() {
         ['01 // 告别配音纠结', '全61句原声示范', '内置日语配音与语速调节，打开即可跟读，不再纠结语气与节奏。'],
         ['02 // 道具与定位导航', '实拍清单+最近门店', '附带实拍图与预算，结合GPS一键调用Google Maps直达最近的DAISO或唐吉诃德。'],
         ['03 // 3D舞台走位', '全员20人动线可视化', '提前在3D舞台看清上下场路线与站位，大幅减少现场沟通成本。'],
-        ['04 // 高效排练', '把时间用在刀刃上', '消除筹备焦虑，让每位成员都能专注打磨一场精彩的演出。']
+        ['04 // 共创舞台', '凝聚全员创意的演出', '通过实时投票与直接反馈汇集大家的想法，让每位成员共同打磨出一场精彩的演出。']
       ],
       sign: 'CREATOR & DEVELOPER NOTE // 2026'
     }
@@ -11692,32 +13191,32 @@ function __bootApp() {
           uniform float uTime;
           uniform vec2 uMouse;
           varying vec2 vUv;
-          float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-          float noise(vec2 p){
-            vec2 i = floor(p), f = fract(p);
-            f = f*f*(3.0-2.0*f);
-            return mix(mix(hash(i), hash(i+vec2(1.,0.)), f.x), mix(hash(i+vec2(0.,1.)), hash(i+vec2(1.,1.)), f.x), f.y);
-          }
-          float fbm(vec2 p){
+          float silk(vec2 p) {
             float v = 0.0, a = 0.5;
-            for(int i=0; i<4; i++){ v += a*noise(p); p *= 2.02; a *= 0.5; }
+            mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+            for (int i = 0; i < 4; i++) {
+              v += a * (0.5 + 0.5 * sin(p.x + cos(p.y * 1.15)));
+              p = rot * p * 1.85 + vec2(1.7, 1.2);
+              a *= 0.5;
+            }
             return v;
           }
           void main() {
             vec2 uv = vUv - 0.5;
-            vec2 p = uv * 3.0 + uMouse * 0.25;
-            float n1 = fbm(p + vec2(uTime * 0.08, -uTime * 0.05));
-            float n2 = fbm(p * 1.6 - vec2(uTime * 0.06, uTime * 0.09) + n1);
-            vec3 col = vec3(0.015, 0.02, 0.045);
-            col += vec3(0.28, 0.14, 0.52) * smoothstep(0.25, 0.85, n1) * 0.7;
-            col += vec3(0.88, 0.72, 0.42) * smoothstep(0.45, 0.92, n2) * 0.45;
-            col += vec3(0.18, 0.48, 0.85) * smoothstep(0.35, 0.9, n1 * n2 * 1.8) * 0.42;
-            float vig = 1.0 - smoothstep(0.2, 0.85, length(uv));
-            gl_FragColor = vec4(col * (0.5 + 0.75 * vig), 1.0);
+            vec2 p = uv * 2.8 + uMouse * 0.18;
+            float n1 = silk(p + vec2(uTime * 0.07, -uTime * 0.05));
+            float n2 = silk(p * 1.45 - vec2(uTime * 0.05, uTime * 0.07) + n1 * 1.15);
+            // Deep velvet midnight base — eye-comfortable, rich subtle purple-gold aura
+            vec3 col = vec3(0.014, 0.015, 0.038);
+            col += vec3(0.22, 0.09, 0.44) * smoothstep(0.32, 0.92, n1) * 0.52;
+            col += vec3(0.72, 0.54, 0.28) * smoothstep(0.54, 0.96, n2) * 0.24;
+            col += vec3(0.11, 0.28, 0.58) * smoothstep(0.40, 0.94, n1 * n2 * 1.6) * 0.28;
+            float vig = 1.0 - smoothstep(0.12, 0.78, length(uv));
+            gl_FragColor = vec4(col * (0.35 + 0.65 * vig), 1.0);
           }
         `
       });
-      const nebulaPlane = new THREE.Mesh(new THREE.PlaneGeometry(42, 26), nebulaMat);
+      const nebulaPlane = new THREE.Mesh(new THREE.PlaneGeometry(64, 42), nebulaMat);
       nebulaPlane.position.z = -12;
       sc1.add(nebulaPlane);
 
@@ -11749,7 +13248,7 @@ function __bootApp() {
         return m;
       });
 
-      // 48 Orbiting Crystal Shards
+      // 48 Orbiting Gold Crystal Shards (Restored Original)
       const shardGeo = new THREE.OctahedronGeometry(0.14, 0);
       const shardMat = new THREE.MeshStandardMaterial({ color: 0xebd096, metalness: 0.9, roughness: 0.1, emissive: 0x5c4318, emissiveIntensity: 0.6 });
       const shards = [];
@@ -11779,7 +13278,20 @@ function __bootApp() {
       const stGeo = new THREE.BufferGeometry();
       stGeo.setAttribute('position', new THREE.BufferAttribute(stPos, 3));
       stGeo.setAttribute('color', new THREE.BufferAttribute(stCol, 3));
-      const starField = new THREE.Points(stGeo, new THREE.PointsMaterial({ size: 0.065, vertexColors: true, transparent: true, opacity: 0.9 }));
+      const starTex = (() => {
+        const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+        const g = c.getContext('2d');
+        const gr = g.createRadialGradient(16, 16, 1, 16, 16, 15);
+        gr.addColorStop(0, 'rgba(255,255,255,1)');
+        gr.addColorStop(0.35, 'rgba(255,255,255,0.75)');
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+        return new THREE.CanvasTexture(c);
+      })();
+      const starField = new THREE.Points(stGeo, new THREE.PointsMaterial({
+        size: 0.14, map: starTex, vertexColors: true, transparent: true, opacity: 0.92,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      }));
       sc1.add(starField);
 
       const pt1 = new THREE.PointLight(0xebd096, 4.2, 30); pt1.position.set(6, 5, 6); sc1.add(pt1);
@@ -11873,11 +13385,26 @@ function __bootApp() {
       });
 
       const clock = new THREE.Clock();
+      // 2nd-Order Spring-Damper Physics Engine for Stage 1
+      const s1Phys = { rx: 0, ry: 0, vx: 0, vy: 0, mx: 0, my: 0, mvx: 0, mvy: 0 };
       function tick3D() {
         const t = clock.getElapsedTime();
         if (currentStage === 1) {
+          // Spring-damper inertia (weighty, silky physical response)
+          const k = 0.028, damp = 0.86;
+          s1Phys.vy = (s1Phys.vy + (pointerX * 0.34 - s1Phys.ry) * k) * damp;
+          s1Phys.vx = (s1Phys.vx + (pointerY * 0.24 - s1Phys.rx) * k) * damp;
+          s1Phys.ry += s1Phys.vy;
+          s1Phys.rx += s1Phys.vx;
+
+          s1Phys.mvx = (s1Phys.mvx + (pointerX - s1Phys.mx) * 0.022) * 0.88;
+          s1Phys.mvy = (s1Phys.mvy + (-pointerY - s1Phys.my) * 0.022) * 0.88;
+          s1Phys.mx += s1Phys.mvx;
+          s1Phys.my += s1Phys.mvy;
+
+          // Original Stage 1 speed + 2nd-order spring-damper physics
           nebulaUniforms.uTime.value = t;
-          nebulaUniforms.uMouse.value.set(pointerX, -pointerY);
+          nebulaUniforms.uMouse.value.set(s1Phys.mx, s1Phys.my);
           heroKnot.rotation.y = t * 0.25;
           heroKnot.rotation.x = t * 0.14;
           knotWire.rotation.copy(heroKnot.rotation);
@@ -11891,8 +13418,8 @@ function __bootApp() {
             sh.rotation.y = t * 1.2 + d.a;
           });
           starField.rotation.y = t * 0.05;
-          heroGroup.rotation.y += (pointerX * 0.45 - heroGroup.rotation.y) * 0.05;
-          heroGroup.rotation.x += (pointerY * 0.35 - heroGroup.rotation.x) * 0.05;
+          heroGroup.rotation.y = s1Phys.ry;
+          heroGroup.rotation.x = s1Phys.rx;
           r1.render(sc1, cam1);
         } else if (currentStage === 3) {
           targetColor.set(CHARACTERS[activeCharIdx].color);

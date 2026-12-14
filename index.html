@@ -6933,9 +6933,19 @@ function __bootApp() {
         const data = await res.json();
         const remoteArr = Array.isArray(data) ? data.filter(Boolean) : (data && typeof data === 'object' ? Object.values(data).filter(Boolean) : []);
         if (remoteArr.length) {
+          const changed = JSON.stringify(remoteArr) !== JSON.stringify(items);
           items = remoteArr;
           saveItems(items);
-          renderVoteGrid();
+          const grid = $('vote-grid');
+          const isVideoPlaying = grid && (grid.querySelector('iframe') || Array.from(grid.querySelectorAll('video')).some(v => !v.paused));
+          if (changed && !isVideoPlaying) {
+            renderVoteGrid();
+          } else if (changed && isVideoPlaying) {
+            // Update vote counts without interrupting the playing video
+            const totalVotes = items.reduce((s, x) => s + (x.votes || 0), 0);
+            if ($('vote-total-cnt')) $('vote-total-cnt').textContent = String(totalVotes);
+            if ($('vote-cand-cnt')) $('vote-cand-cnt').textContent = String(items.length);
+          }
         }
         if (pill) pill.textContent = '● LIVE SYNCED';
       } catch (e) {}
@@ -7574,7 +7584,7 @@ function __bootApp() {
   })();
 
   (function initUpdateAndPWA() {
-    const APP_VERSION = 'v92';
+    const APP_VERSION = 'v93';
     async function checkAppUpdate() {
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
       try {

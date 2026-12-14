@@ -3862,6 +3862,13 @@ body.s6-clean-active #global-top-left { opacity: 0; pointer-events: none; }
   box-shadow: 0 0 18px rgba(235, 208, 150, 0.42);
 }
 
+
+/* v90: Full Original Quality Restored + Zero-Loss Scroll Optimization */
+.script-line, .bi-check-item, .vote-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 115px;
+}
+
 </style>
 </head>
 <body>
@@ -4477,8 +4484,15 @@ body.s6-clean-active #global-top-left { opacity: 0; pointer-events: none; }
       <div class="mail-status-box" id="mail-status-box"></div>
     </form>
     <div class="line-secondary-row">
-      <a class="line-secondary-btn" id="mail-app-fallback" href="mailto:orisk.fang69@gmail.com?subject=Snow%20White%20Studio%20Feedback">OPEN MAIL APP</a>
+      <button class="line-secondary-btn" id="mail-inbox-toggle-btn" type="button">CREATOR INBOX</button>
       <button class="line-secondary-btn" id="copy-line-btn" type="button">COPY CONTACT</button>
+    </div>
+    <div id="creator-mail-inbox" style="display:none;margin-top:14px;text-align:left;max-height:240px;overflow-y:auto;padding:12px;border-radius:16px;background:rgba(5,9,20,0.82);border:1px solid rgba(125,211,252,0.28);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-family:Cinzel,serif;font-size:10px;letter-spacing:0.18em;color:#ebd096;">RECEIVED MESSAGES (LIVE)</span>
+        <button id="mail-inbox-refresh-btn" type="button" style="background:none;border:none;color:#7dd3fc;font-family:Cinzel,serif;font-size:9.5px;cursor:pointer;">↻ REFRESH</button>
+      </div>
+      <div id="creator-mail-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#e0f2fe;">Loading...</div>
     </div>
   </div>
 </section>
@@ -4958,6 +4972,8 @@ function __bootApp() {
     const target = $('stage-' + num);
     if (target) target.classList.add('active');
     currentStage = num;
+    const updPill = $('global-updates-pill');
+    if (updPill) updPill.style.display = (num === 1) ? 'inline-flex' : 'none';
     if ($('floating-eq-pill') && num !== 4) $('floating-eq-pill').classList.remove('visible');
     if (num === 4) { $('stage-4').scrollTop = 0; if (typeof prefetchLookAhead === 'function') prefetchLookAhead(-1, 2); }
   }
@@ -6647,7 +6663,8 @@ function __bootApp() {
     chip.addEventListener('click', () => chip.classList.toggle('selected'));
   });
 
-  // Direct Gmail AJAX Dispatch via FormSubmit.co (Zero Server Required -> Direct to orisk.fang69@gmail.com)
+  // Direct Instant Firebase Mail Dispatch (Zero Confirm, Zero Captcha)
+  const FB_MAIL_URL = 'https://new-era-snow-white-default-rtdb.asia-southeast1.firebasedatabase.app/snow_white_messages.json';
   const gmailForm = $('gmail-feedback-form');
   if (gmailForm) {
     gmailForm.addEventListener('submit', async e => {
@@ -6664,72 +6681,111 @@ function __bootApp() {
       const sender = (nameEl.value || '').trim() || 'Cast Member';
 
       btn.disabled = true;
-      btn.textContent = 'SENDING TO CREATOR...';
+      btn.textContent = 'SENDING...';
       const pfx = $('mail-plane-fx');
       if (pfx) { pfx.classList.remove('fly'); void pfx.offsetWidth; pfx.classList.add('fly'); }
       statusBox.style.color = '#ebd096';
-      statusBox.textContent = 'Sending securely to Creator...';
-
-      const mailtoUrl = `mailto:orisk.fang69@gmail.com?subject=${encodeURIComponent('[Snow White Studio] ' + topics)}&body=${encodeURIComponent('From: ' + sender + '\n\n' + text)}`;
-      if ($('mail-app-fallback')) $('mail-app-fallback').href = mailtoUrl;
+      statusBox.textContent = 'Sending directly to Creator...';
 
       try {
-        const res = await fetch('https://formsubmit.co/ajax/orisk.fang69@gmail.com', {
+        const res = await fetch(FB_MAIL_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            _subject: `[Snow White Studio] ${topics} — from ${sender}`,
-            name: sender,
-            topics: topics,
+            sender,
+            topics,
             language: LANGUAGES[activeLangIdx] ? LANGUAGES[activeLangIdx].code : 'JP',
             message: text,
-            _template: 'box',
-            _captcha: 'false'
+            createdAt: new Date().toISOString()
           })
         });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && (data.success === 'true' || data.success === true)) {
-          msgEl.value = '';
-          statusBox.style.color = '#7dffb0';
-          statusBox.textContent = '✓ Sent directly to orisk.fang69@gmail.com!';
-          showToast('✓ Message sent directly to Creator!');
-        } else {
-          const fd = new FormData();
-          fd.append('_subject', `[Snow White Studio] ${topics} — from ${sender}`);
-          fd.append('name', sender);
-          fd.append('topics', topics);
-          fd.append('message', text);
-          fd.append('_captcha', 'false');
-          await fetch('https://formsubmit.co/orisk.fang69@gmail.com', { method: 'POST', mode: 'no-cors', body: fd });
-          msgEl.value = '';
-          statusBox.style.color = '#7dffb0';
-          statusBox.textContent = '✦ Message sent directly to Creator!';
-          showToast('✦ Message delivered to Creator!');
-        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        // Instant push notification to Creator's phone via ntfy.sh (exact lowercase topic + no-cors safe)
+        fetch('https://ntfy.sh/ken_noti?title=New+Mail+-+Snow+White+Studio&priority=high&tags=envelope', {
+          method: 'POST',
+          mode: 'no-cors',
+          body: `[${topics}] From: ${sender}\n${text}`
+        }).catch(() => {});
+        msgEl.value = '';
+        statusBox.style.color = '#7dffb0';
+        statusBox.textContent = '✓ Sent instantly to Creator Inbox!';
+        if (typeof showUxToast === 'function') showUxToast('✓ Message sent to Creator!');
+        if ($('creator-mail-inbox') && $('creator-mail-inbox').style.display !== 'none') loadCreatorInbox();
       } catch (err) {
-        // Silent background POST fallback (stays 100% inside the web app, never switches apps)
-        try {
-          const fd = new FormData();
-          fd.append('_subject', `[Snow White Studio] ${topics}`);
-          fd.append('sender', sender);
-          fd.append('category', topics);
-          fd.append('message', text);
-          fd.append('_captcha', 'false');
-          await fetch('https://formsubmit.co/orisk.fang69@gmail.com', { method: 'POST', mode: 'no-cors', body: fd });
-          statusBox.style.color = '#4ade80';
-          statusBox.textContent = '✦ Message sent directly to Creator!';
-          msgEl.value = '';
-          if (typeof showUxToast === 'function') showUxToast('✦ Message delivered to Creator!');
-        } catch (e2) {
-          statusBox.style.color = '#fbbf24';
-          statusBox.textContent = 'Offline mode: Please check internet connection and try again.';
-        }
+        statusBox.style.color = '#fca5a5';
+        statusBox.textContent = 'Network error. Please try again.';
       } finally {
         btn.disabled = false;
         btn.textContent = 'SEND TO CREATOR →';
       }
     });
   }
+
+  async function loadCreatorInbox() {
+    const listEl = $('creator-mail-list');
+    if (!listEl) return;
+    listEl.innerHTML = '<div style="opacity:0.7;">Loading messages...</div>';
+    try {
+      const res = await fetch(FB_MAIL_URL, { cache: 'no-store' });
+      const data = await res.json();
+      if (!data || typeof data !== 'object') {
+        listEl.innerHTML = '<div style="opacity:0.65;">No messages yet.</div>';
+        return;
+      }
+      const rows = Object.entries(data)
+        .map(([id, v]) => ({ id, ...(v || {}) }))
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      if (!rows.length) {
+        listEl.innerHTML = '<div style="opacity:0.65;">No messages yet.</div>';
+        return;
+      }
+      listEl.innerHTML = rows.map(m => {
+        const dt = m.createdAt ? new Date(m.createdAt).toLocaleString() : '';
+        return `<div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);">
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <strong style="color:#fff1cc;">${String(m.sender || 'Cast').replace(/</g,'&lt;')}</strong>
+            <span style="font-size:10px;color:#7dd3fc;">${String(m.topics || '').replace(/</g,'&lt;')}</span>
+          </div>
+          <div style="white-space:pre-wrap;line-height:1.5;color:#f0f9ff;">${String(m.message || '').replace(/</g,'&lt;')}</div>
+          <div style="font-size:10px;opacity:0.55;margin-top:5px;">${dt}</div>
+        </div>`;
+      }).join('');
+    } catch (e) {
+      listEl.innerHTML = '<div style="color:#fca5a5;">Failed to load messages.</div>';
+    }
+  }
+
+  let creatorInboxUnlocked = (function() {
+    try { return sessionStorage.getItem('sw_creator_inbox_ok') === '1'; } catch (e) { return false; }
+  })();
+
+  if ($('mail-inbox-toggle-btn')) {
+    $('mail-inbox-toggle-btn').addEventListener('click', () => {
+      const box = $('creator-mail-inbox');
+      if (!box) return;
+      if (box.style.display !== 'none') {
+        box.style.display = 'none';
+        return;
+      }
+      if (!creatorInboxUnlocked) {
+        const pwd = prompt('Creator Password:');
+        if (pwd === null) return;
+        if (pwd.trim() !== 'kenorisk69') {
+          if (typeof showUxToast === 'function') showUxToast('✕ Incorrect Password');
+          else alert('Incorrect Password');
+          return;
+        }
+        creatorInboxUnlocked = true;
+        try { sessionStorage.setItem('sw_creator_inbox_ok', '1'); } catch (e) {}
+      }
+      box.style.display = 'block';
+      loadCreatorInbox();
+    });
+  }
+  if ($('mail-inbox-refresh-btn')) {
+    $('mail-inbox-refresh-btn').addEventListener('click', loadCreatorInbox);
+  }
+
   function copyTextBulletproof(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
@@ -6853,11 +6909,12 @@ function __bootApp() {
     let items = loadItems();
     let myVotes = loadMyVotes();
 
+    const DEFAULT_VOTE_FB_URL = 'https://new-era-snow-white-default-rtdb.asia-southeast1.firebasedatabase.app';
     function getSyncUrl() {
       try {
-        const u = (localStorage.getItem('sw_firebase_url') || '').trim().replace(/\/+$/, '');
+        const u = (localStorage.getItem('sw_firebase_url') || DEFAULT_VOTE_FB_URL).trim().replace(/\/+$/, '');
         return u ? u + '/snow_white_votes.json' : '';
-      } catch (e) { return ''; }
+      } catch (e) { return DEFAULT_VOTE_FB_URL + '/snow_white_votes.json'; }
     }
 
     async function pullRemoteVotes() {
@@ -7255,7 +7312,7 @@ function __bootApp() {
 
     renderVoteGrid();
     pullRemoteVotes();
-    setInterval(pullRemoteVotes, 15000);
+    setInterval(pullRemoteVotes, 8000);
   })();
 
   (function initCreatorUpdateInbox() {
@@ -7472,7 +7529,7 @@ function __bootApp() {
   })();
 
   (function initUpdateAndPWA() {
-    const APP_VERSION = 'v83';
+    const APP_VERSION = 'v90';
     async function checkAppUpdate() {
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
       try {

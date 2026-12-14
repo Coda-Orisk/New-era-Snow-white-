@@ -4434,7 +4434,7 @@ body.s6-clean-active #global-top-left { opacity: 0; pointer-events: none; }
               <option value="SONG">SONG</option>
               <option value="DANCE">DANCE</option>
             </select>
-            <input class="bi-input" id="vote-in-url" type="url" placeholder="YouTube / TikTok / Video Link..." required>
+            <input class="bi-input" id="vote-in-url" type="text" inputmode="url" placeholder="YouTube / TikTok / Video Link..." required>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input class="bi-input" id="vote-in-by" type="text" placeholder="တင်သူနာမည် (Optional)" style="flex:1;min-width:160px;">
@@ -6917,7 +6917,10 @@ function __bootApp() {
       } catch (e) { return DEFAULT_VOTE_FB_URL + '/snow_white_votes.json'; }
     }
 
+    let lastLocalPushAt = 0;
+
     async function pullRemoteVotes() {
+      if (Date.now() - lastLocalPushAt < 10000) return;
       const url = getSyncUrl();
       const pill = $('vote-sync-pill');
       if (!url) {
@@ -6928,8 +6931,9 @@ function __bootApp() {
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data) && data.length) {
-          items = data;
+        const remoteArr = Array.isArray(data) ? data.filter(Boolean) : (data && typeof data === 'object' ? Object.values(data).filter(Boolean) : []);
+        if (remoteArr.length) {
+          items = remoteArr;
           saveItems(items);
           renderVoteGrid();
         }
@@ -6938,14 +6942,17 @@ function __bootApp() {
     }
 
     async function pushRemoteVotes() {
+      lastLocalPushAt = Date.now();
       const url = getSyncUrl();
+      const pill = $('vote-sync-pill');
       if (!url) return;
       try {
-        await fetch(url, {
+        const res = await fetch(url, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(items)
         });
+        if (res.ok && pill) pill.textContent = '● LIVE SYNCED';
       } catch (e) {}
     }
 
@@ -7290,13 +7297,21 @@ function __bootApp() {
       });
     });
     if ($('vote-submit-form')) {
-      $('vote-submit-form').addEventListener('submit', e => {
+      $('vote-submit-form').addEventListener('submit', async e => {
         e.preventDefault();
         const title = ($('vote-in-title').value || '').trim();
         const cat = $('vote-in-cat').value || 'SONG';
-        const url = ($('vote-in-url').value || '').trim();
+        let rawUrl = ($('vote-in-url').value || '').trim();
         const by = ($('vote-in-by').value || '').trim() || 'Student';
-        if (!title || !url) return;
+        if (!title || !rawUrl) {
+          if (typeof showUxToast === 'function') showUxToast('Please enter both Title and Video Link');
+          return;
+        }
+        // Extract URL if pasted with TikTok/YouTube share text, or prepend https://
+        const urlMatch = rawUrl.match(/https?:\/\/[^\s]+/i);
+        let url = urlMatch ? urlMatch[0] : rawUrl;
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
         const newId = 'v_' + Date.now();
         items.unshift({ id: newId, title, cat, url, by, votes: 0 });
         saveItems(items);
@@ -7305,7 +7320,7 @@ function __bootApp() {
         $('vote-in-by').value = '';
         $('vote-submit-panel').classList.remove('open');
         renderVoteGrid();
-        pushRemoteVotes();
+        await pushRemoteVotes();
         if (typeof showUxToast === 'function') showUxToast('✦ Video posted for class voting!');
       });
     }
@@ -7529,7 +7544,7 @@ function __bootApp() {
   })();
 
   (function initUpdateAndPWA() {
-    const APP_VERSION = 'v90';
+    const APP_VERSION = 'v91';
     async function checkAppUpdate() {
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
       try {

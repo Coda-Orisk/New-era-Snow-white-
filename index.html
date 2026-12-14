@@ -7235,7 +7235,10 @@ function __bootApp() {
           <div class="vote-card ${isLeader ? 'is-leader' : ''}">
             <div class="vote-card-top">
               <span class="vote-cat-pill ${it.cat === 'DANCE' ? 'dance' : ''}">${it.cat}</span>
-              <span class="vote-rank-badge">${isLeader ? '★ #1 LEADING' : '#' + (idx + 1)}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="vote-rank-badge">${isLeader ? '★ #1 LEADING' : '#' + (idx + 1)}</span>
+                <button class="vote-del-btn" data-delvid="${it.id}" type="button" title="Creator Delete" style="background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.38);color:#fca5a5;border-radius:999px;width:22px;height:22px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;">✕</button>
+              </div>
             </div>
             ${videoHtml}
             <div class="vote-title">${it.title}</div>
@@ -7262,6 +7265,28 @@ function __bootApp() {
             box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yid}?autoplay=1&rel=0&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
           }
         }, { once: true });
+      });
+
+      grid.querySelectorAll('.vote-del-btn[data-delvid]').forEach(delBtn => {
+        delBtn.addEventListener('click', async e => {
+          e.stopPropagation();
+          if (!window.__creatorVoteAdmin) {
+            const pw = prompt('Creator Password ထည့်ပါ (Delete Video):');
+            if (pw !== 'kenorisk69') {
+              if (pw !== null && typeof showUxToast === 'function') showUxToast('✕ Wrong Creator Password');
+              return;
+            }
+            window.__creatorVoteAdmin = true;
+          }
+          const id = delBtn.dataset.delvid;
+          items = items.filter(x => x.id !== id);
+          myVotes.delete(id);
+          saveItems(items);
+          saveMyVotes(myVotes);
+          renderVoteGrid();
+          await pushRemoteVotes();
+          if (typeof showUxToast === 'function') showUxToast('✦ Video deleted & synced!');
+        });
       });
 
       grid.querySelectorAll('.vote-btn[data-vid]').forEach(btn => {
@@ -7312,6 +7337,11 @@ function __bootApp() {
         let url = urlMatch ? urlMatch[0] : rawUrl;
         if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
 
+        const dup = items.find(x => String(x.url || '').trim() === url);
+        if (dup) {
+          if (typeof showUxToast === 'function') showUxToast('⚠ ဒီ Video Link ကို တင်ပြီးသားဖြစ်နေပါတယ်');
+          return;
+        }
         const newId = 'v_' + Date.now();
         items.unshift({ id: newId, title, cat, url, by, votes: 0 });
         saveItems(items);
@@ -7544,7 +7574,7 @@ function __bootApp() {
   })();
 
   (function initUpdateAndPWA() {
-    const APP_VERSION = 'v91';
+    const APP_VERSION = 'v92';
     async function checkAppUpdate() {
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
       try {
